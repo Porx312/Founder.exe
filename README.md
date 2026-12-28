@@ -1,0 +1,24 @@
+# Founder.exe
+
+A seven-day startup simulator for Convex Build Break. English interface. The demo is self-contained and uses simulated money, customers and product launches.
+
+## Play
+
+Use Node 22.12+ or 24. Run `npm ci`, then `npm run dev`. Use `npm test` for game rules and Convex database tests. Run `npm run build` for a static dist directory. The supplied offline HTML is the local edition. Rebuild it on Linux with `mkdir -p /mnt/data && python offline.py` after a local build without VITE variables.
+
+Start a run, hire Alex and assign a feature. End the day and build another. Launch, hire Leo and run campaigns. Mia boosts conversion. Reach 20 customers by day seven with positive cash. Click a person or their row for tasks. Exit preserves local progress. Restart clears the current game after confirmation.
+
+## Optional connected edition for a private demo
+
+1. Run `npx convex dev` with a separate development project. Set VITE_CONVEX_URL in .env.local to the deployment URL if needed. Restart Vite after changing client settings.
+2. In the Convex dashboard set PREVIEW_CODE to a long random private code. Keep all service keys on the server. Use OPENAI_API_KEY for Mastra, SUPERMEMORY_API_KEY for persistent notes, FIRECRAWL_API_KEY for optional public HTTPS references, ASSEMBLYAI_API_KEY for voice input. For browser monitoring set VITE_SENTRY_DSN locally and rebuild.
+3. In the office open Cloud access. Enter the private code and save or restore the current browser's snapshot. Click a hired character to ask for advice. Recording needs localhost or HTTPS and microphone permission. Voice sends six seconds to AssemblyAI. Submitting a brief sends text and game stats to the model. Optional references and notes use Firecrawl and Supermemory. Do not send sensitive information. Memory follows this browser and employee across runs. Reset does not erase provider data.
+4. The preview code is shared access for trusted testers only. Before a public cloud launch, add per-user authentication and authorization, quotas, consent, data deletion and server-validated gameplay. Browser state is authoritative for this prototype. Keep paid endpoints disabled for untrusted traffic. The demo has no real financial transactions, autonomous coding or multiplayer.
+
+## Submission checklist
+
+Test the partner actions with live keys and verify saves. Publish the project and demo only after review. Fill in the repo, deployment and app fields in hackathon.md. Check the current event submission instructions. No registration or submission is automated.
+
+## Assets
+
+Original generated office and cloud backgrounds, custom SVG logo and sprites. Fonts via Fontsource under their bundled licenses. No external game assets.
