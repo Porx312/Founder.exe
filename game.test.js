@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { convexTest } from "convex-test";
 import schema from "./convex/schema.js";
-import { move, initial } from "./src/game.js";
+import { move, initial, upgrade, eventFor, forecast } from "./src/game.js";
 test("a hire gets one task each day", () => {
   const s = move(move(initial(), "hire", 0), "work", 0);
   assert.equal(move(s, "work", 0).build, 1);
@@ -228,4 +228,64 @@ test("AI quota enforces global minute, daily studio and global daily caps", asyn
   assert.equal(await use("c"), "day");
   now += 86400000;
   assert.equal(await use("a"), "ok");
+});
+
+test("old saves retain the launch, cash and tasks already spent", () => {
+  const old = {
+    day: 4,
+    sent: true,
+    cash: 2450,
+    users: 11,
+    build: 2,
+    design: 1,
+    staff: [4, -1, 0],
+    log: [],
+    end: "",
+  };
+  const s = upgrade(old);
+  assert.deepEqual({ ...s, ...old }, s);
+  assert.equal(s.bugs, 0);
+  assert.equal(s.waiting, 0);
+  assert.equal(move(s, "work", 0).build, 2);
+  assert.equal(move(s, "next").users, 11);
+});
+
+test("fixing bugs protects paying clients before revenue is collected", () => {
+  const s = {
+    ...initial(),
+    staff: [-1, 0, 0],
+    build: 2,
+    sent: true,
+    users: 5,
+    bugs: 3,
+  };
+  const fixed = move(s, "alt", 0);
+  assert.equal(move(s, "next").users, 2);
+  assert.equal(move(fixed, "next").users, 5);
+  assert.equal(forecast(fixed).net - forecast(s).net, 300);
+});
+
+test("all six offer rotations support a full week of delegated tasks", () => {
+  for (let seed = 0; seed < 6; seed++) {
+    let s = { ...initial(), seed };
+    for (let i = 0; i < 3; i++) s = move(s, "hire", i);
+    for (let d = 1; d <= 7; d++) {
+      assert.equal(Boolean(eventFor(s)), d % 2 === 0);
+      if (eventFor(s)) {
+        s = move(s, "choice", 1);
+        assert.equal(eventFor(s), null);
+        assert.deepEqual(move(s, "choice", 0), s);
+      }
+      s = move(s, "delegate");
+      assert.deepEqual(move(s, "delegate"), s);
+      if (s.build >= 2 && !s.sent) s = move(s, "launch");
+      const f = forecast(s),
+        c = s.cash,
+        u = s.users;
+      s = move(s, "next");
+      assert.equal(s.cash, c + f.net);
+      assert.equal(s.users, u - f.lost);
+    }
+    assert.equal(s.end, "You made it!");
+  }
 });

@@ -28,6 +28,10 @@
 ## Build log
 
 ### 2026-12-29
+
+Added clickable hiring desks, optional daily delegation, inbox offers, launch waitlists, churn and daily cash forecasts. Existing runs gain defaults for new fields on load.
+
+### 2026-12-29
 Built a local single-player demo, original pixel characters, isometric office and judge-facing landing page. Added optional cloud code. Compiled both frontend configurations. External provider requests and live deployment remain unverified. The local demo uses deterministic rules.
 
 ### 2026-12-29

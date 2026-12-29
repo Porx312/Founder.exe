@@ -6,7 +6,7 @@ A seven-day startup simulator for Convex Build Break. English interface. The dem
 
 Use Node 22.12+ or 24. Run `npm ci`, then `npm run dev`. Use `npm test` for game rules and Convex database tests. Run `npm run build` for a static dist directory. The supplied offline HTML is the local edition. Rebuild it on Linux with `mkdir -p /mnt/data && python offline.py` after a local build without VITE variables.
 
-Start a run, hire Alex and assign a feature. End the day and build another. Launch, hire Leo and run campaigns. Mia boosts conversion. Reach 20 customers by day seven with positive cash. Click a person or their row for tasks. Exit preserves local progress. Restart clears the current game after confirmation.
+Hire Alex and build two features to launch. Choose tasks at each desk or preview the team’s suggestions with **Delegate** and approve them with **Run this plan**. Suggestions use local rules and consume no AI credits. Mia can improve conversion or earn cash. Leo can collect signups ahead of launch and sell afterwards. Check your inbox on days 2, 4 and 6. Each unresolved bug costs one customer before daily revenue is collected. Finish day seven with at least 20 clients and positive cash. Exit preserves local progress. Restart clears the current game after confirmation.
 
 ## Optional connected edition for a private demo
 

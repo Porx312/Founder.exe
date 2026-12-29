@@ -1,6 +1,17 @@
 import "./style.css";
 import { bot, person } from "./art";
-import { team, initial, move, payroll } from "./game";
+import {
+  team,
+  initial,
+  move,
+  upgrade,
+  options,
+  free,
+  suggest,
+  forecast,
+  score,
+  eventFor,
+} from "./game";
 import { template, productPage } from "./product";
 import {
   audit,
@@ -126,7 +137,7 @@ let s = initial(),
   selected = -1;
 try {
   const prev = JSON.parse(localStorage.founder1);
-  if (validRun(prev)) s = prev;
+  if (validRun(prev)) s = upgrade(prev);
 } catch {}
 function validRun(r) {
   return (
@@ -150,10 +161,36 @@ function open() {
 for (let q of [".play", ".launch", "#preview"]) $(q).onclick = open;
 $("#exit").onclick = () => office.close();
 $("#reset").onclick = () => {
+  $("#next").disabled = true;
+  panel.parentElement.scrollTop = 0;
   panel.innerHTML =
     '<h3>Start over?</h3>Your current run will be erased.<button data-do="reset">Start from day 1</button><button data-do="back">Cancel</button>';
 };
-$("#next").onclick = () => act("next");
+$("#next").onclick = () => {
+  if (s.end) return;
+  const f = forecast(s);
+  const idle = team.filter((_, i) => free(s, i)).length;
+  const warnings = [
+    !s.sent && s.build >= 2 ? "The product is ready to launch." : "",
+    eventFor(s) ? "Today’s offer will expire." : "",
+    idle ? idle + " unused tasks will expire." : "",
+    s.cash + f.net <= 0 ? "You will go bankrupt." : "",
+    !s.staff.some(Boolean) ? "Your office is empty." : "",
+  ].filter(Boolean);
+  if (!warnings.length) return act("next");
+  panel.innerHTML =
+    "<small>DAY " +
+    s.day +
+    " / 7</small><h3>Close the office?</h3><p>" +
+    warnings.join(" ") +
+    "</p><p>After payroll · " +
+    fmt(s.cash + f.net) +
+    '</p><button data-do="back">Back to work</button><button class="row" data-do="next">End day anyway →</button>';
+  panel.parentElement.scrollTop = 0;
+  $("#next").disabled = true;
+};
+let saving = Promise.resolve();
+
 function act(a, i) {
   if (a === "reset") s = initial();
   else s = move(s, a, i);
@@ -162,12 +199,17 @@ function act(a, i) {
     localStorage.founder1 = JSON.stringify(s);
   } catch {}
   render();
-  if (ready())
-    save(s).catch(() => ($("#status").textContent = "Local save only"));
+  if (ready()) {
+    const snapshot = s;
+    saving = saving
+      .then(() => save(snapshot))
+      .catch(() => ($("#status").textContent = "Local save only"));
+  }
 }
 const fmt = (n) => "$" + n.toLocaleString("en-US");
 function render() {
   $("#day").textContent = s.day;
+  office.scrollTop = 0;
   $("#money").textContent = fmt(s.cash);
   $("#users").textContent = s.users + " / 20 clients";
   $("#next").disabled = !!s.end;
@@ -175,7 +217,7 @@ function render() {
   $("#status").textContent = ready() ? "Cloud enabled" : "Saved locally";
   $("#history").hidden = false;
   $("#next").disabled = !!s.end;
-  $("#history").textContent = s.log.slice(0, 3).join("\n");
+  $("#history").textContent = s.log.slice(1, 4).join("\n");
   const before = Array.from(document.querySelectorAll(".actor"), (el) => [
     el.dataset.i,
     el.style.left,
@@ -230,90 +272,118 @@ function render() {
         { duration: 760, easing: "steps(14)" },
       );
   }
-  let summary =
-    "<small>STUDIO / DAY " +
-    s.day +
-    "</small><h3>" +
-    (s.end || (s.sent ? "Reach 20 clients" : "Launch a product")) +
-    "</h3><p>" +
-    (s.sent ? "Product live" : s.build + " / 2 features") +
-    " · " +
-    s.design +
-    ' design passes</p><progress max="' +
-    (s.sent ? 20 : 2) +
-    '" value="' +
-    (s.sent ? s.users : s.build) +
-    '"></progress><p>Daily costs ' +
-    fmt(250 + payroll(s)) +
-    " · Sales " +
-    fmt(100 * s.users) +
-    "</p>";
+  const f = forecast(s),
+    gain = (n) => (n >= 0 ? "+" : "−") + fmt(Math.abs(n));
+  const event = eventFor(s);
+  const idle = team.filter((_, i) => free(s, i)).length;
+  const canLaunch = !s.sent && s.build >= 2;
+  const title =
+    s.end ||
+    (canLaunch
+      ? "Ready to launch"
+      : s.sent
+        ? s.users - f.lost >= 20
+          ? "Keep your clients"
+          : "Reach 20 clients"
+        : "Ship two features");
+  $("#week").innerHTML = Array.from(
+    { length: 7 },
+    (_, i) =>
+      '<i class="' +
+      (i < s.day - 1 ? "past" : i === s.day - 1 ? "now" : "") +
+      '"></i>',
+  ).join("");
+  $("#studioName").textContent = String(
+    s.product?.name || "First office",
+  ).slice(0, 40);
+  $("#notice").textContent = s.log[0];
+  $("#desks").innerHTML = s.end
+    ? ""
+    : team
+        .map(([name, job], i) =>
+          s.staff[i]
+            ? ""
+            : `<button aria-label="View ${name}, ${job}" data-do="select" data-i="${i}">＋</button>`,
+        )
+        .join("");
+  $("#forecast").innerHTML = s.end
+    ? "Final score <b>" + score(s) + " pts</b>"
+    : `<span>Sales <b>${fmt(f.sales)}</b></span><span>Costs <b>${fmt(f.cost)}</b></span><span>Tonight <b class="${f.net < 0 ? "minus" : "plus"}">${gain(f.net)}</b></span>`;
+  $("#forecast").title = "Sales after lost clients, less payroll and $250 rent";
+  const summary = `<small>DAY ${s.day} / 7 &nbsp; · &nbsp; ${s.sent ? "LIVE" : "PROTOTYPE"}</small><h3>${title}</h3>
+  <progress aria-label="Goal progress" max="${s.sent ? 20 : 2}" value="${s.sent ? s.users : s.build}"></progress>
+  <div class="metrics"><span>${s.build} features</span><span>${s.design} design</span><span>${s.sent ? s.users + " clients" : s.waiting + " waiting"}</span><span class="${s.bugs ? "minus" : ""}">${s.bugs} bugs</span></div>
+  ${s.bugs && !s.end ? '<p class="risk">Each bug costs one client per day. ' + f.lost + " at risk tonight.</p>" : ""}`;
   const labButton =
     '<button class="lab" data-do="lab">✳ Product studio ↗</button>';
+  const back = '<button class="row" data-do="back">← Team</button>';
+  panel.parentElement.scrollTop = 0;
   if (s.end) {
+    let best = score(s);
+    try {
+      best = Math.max(best, Number(localStorage.founderBest) || 0);
+      localStorage.founderBest = String(best);
+    } catch {}
     panel.innerHTML =
       summary +
-      "<p>" +
-      s.users +
-      " customers · " +
-      fmt(s.cash) +
-      ' left</p><button data-do="reset">Play again</button>' +
+      `<div class="result">${score(s)} pts · Best ${best}</div><p>${s.users} clients · ${fmt(s.cash)} remaining</p>
+    <p>${s.cash <= 0 ? "Try freelance work before payroll." : !s.sent ? "Build twice with Alex and click Launch." : s.users < 20 ? "Grow the waitlist early and fix bugs before closing each day." : "Your startup survived its first week!"}</p>
+    <button data-do="reset">Play again</button>` +
       labButton;
     return;
   }
   if (selected < 0) {
+    const opportunity = event
+      ? `<div class="offer"><small>INBOX · TODAY ONLY</small><h4>${event.title}</h4><p>${event.body}</p><div>${event.options.map((o, k) => `<button data-do="choice" data-i="${k}" ${o.disabled ? "disabled" : ""}>${o.name}<em>${o.impact || "No bugs to fix"}</em></button>`).join("")}</div></div>`
+      : "";
+    const hint =
+      !s.staff[0] && !s.sent
+        ? "Hire Alex to start building."
+        : canLaunch
+          ? "Your waitlist joins when you launch."
+          : !s.sent
+            ? "Assign Alex one feature per day."
+            : !s.staff[2]
+              ? "Hire Leo to find customers."
+              : idle
+                ? "Choose tasks or delegate to the team."
+                : "All tasks done. Review tonight’s numbers.";
     panel.innerHTML =
       summary +
-      "<p>Get 20 clients by day 7. Each hire can work once a day. Rent is $250/day.</p>" +
-      (!s.sent && s.build >= 2
-        ? '<button data-do="launch">Launch product ↗</button>'
+      `<p class="hint">${hint}</p>` +
+      (canLaunch
+        ? '<button class="lab" data-do="launch">Launch product ↗</button>'
         : "") +
+      opportunity +
       team
         .map(
           ([n, j, c], i) =>
-            '<button class="row" data-do="' +
-            (s.staff[i] ? "select" : "hire") +
-            '" data-i="' +
-            i +
-            '">' +
-            person(i) +
-            n +
-            "<br>" +
-            j +
-            "<span>" +
-            (s.staff[i]
-              ? s.staff[i] === s.day
-                ? "Done ✓"
-                : "Task →"
-              : "Hire $" + c + "/d") +
-            "</span></button>",
+            `<button class="row hire" data-do="${s.staff[i] ? "select" : "hire"}" data-i="${i}">${person(i)}<div><b>${n}</b><em>${s.staff[i] ? (free(s, i) ? options(s, i)[suggest(s, i)].label : j) : j}</em></div><span>${!s.staff[i] ? "Hire $" + c + "/d" : free(s, i) ? "Task →" : "Done ✓"}</span></button>`,
         )
         .join("") +
-      labButton +
-      (cloud ? '<button data-do="connect">Cloud access</button>' : "");
-  } else {
-    let [n, j, c, t, d] = team[selected];
-    panel.innerHTML =
-      "<small>" +
-      j +
-      " / $" +
-      c +
-      " per day</small><h3>" +
-      n +
-      "</h3><p>" +
-      d +
-      '</p><button data-do="work" ' +
-      (s.staff[selected] === s.day || (selected === 2 && !s.sent)
-        ? "disabled"
+      (idle
+        ? `<button data-do="delegate">Delegate ${idle} task${idle === 1 ? "" : "s"} ▶</button>`
         : "") +
-      ">" +
-      (s.staff[selected] === s.day
-        ? "Done for today"
-        : selected === 2 && !s.sent
-          ? "Launch first"
-          : t) +
-      '</button><button class="row" data-do="back">← Team</button>' +
-      (cloud && enabled.mastra && enabled.preview
+      labButton +
+      (cloud
+        ? '<button class="row" data-do="connect">Cloud access</button>'
+        : "");
+  } else {
+    const [n, j, c, , d] = team[selected];
+    panel.innerHTML =
+      `<small>${j} / $${c} per day</small><h3>${n}</h3><p>${d}</p>` +
+      (!s.staff[selected]
+        ? `<button data-do="hire" data-i="${selected}">Hire ${n} · $${c}/day</button>`
+        : free(s, selected)
+          ? options(s, selected)
+              .map(
+                (o, k) =>
+                  `<button class="task ${k === suggest(s, selected) ? "recommended" : ""}" data-do="${k ? "alt" : "work"}" ${o.disabled ? "disabled" : ""}>${o.label}${k === suggest(s, selected) ? " ★" : ""}<em>${o.disabled ? "Unavailable" : o.impact}</em></button>`,
+              )
+              .join("") + "<p>★ Team recommendation · one task per day</p>"
+          : '<p id="completed"></p>') +
+      back +
+      (s.staff[selected] && cloud && enabled.mastra && enabled.preview
         ? '<input id="brief" maxlength="400" placeholder="Ask for advice">' +
           (enabled.firecrawl
             ? '<input id="url" type="url" placeholder="Reference URL (optional)">'
@@ -325,6 +395,9 @@ function render() {
           n +
           '</button><p id="reply" aria-live="polite"></p>'
         : "");
+    if ($("#completed"))
+      $("#completed").textContent =
+        "✓ " + (s.tasks[selected] || "Task complete") + " · Back tomorrow.";
   }
 }
 office.addEventListener("click", async (e) => {
@@ -335,6 +408,36 @@ office.addEventListener("click", async (e) => {
   if (a === "back" || a === "select") {
     selected = a === "back" || s.end ? -1 : i;
     render();
+    return;
+  }
+  if (a === "delegate") {
+    let plan = s,
+      rows = "";
+    for (let j = 0; j < 3; j++) {
+      if (!free(plan, j)) continue;
+      const k = suggest(plan, j),
+        o = options(plan, j)[k];
+      rows +=
+        '<div class="row plan">' +
+        person(j) +
+        "<div>" +
+        team[j][0] +
+        " · " +
+        o.label +
+        "<em>" +
+        o.impact +
+        "</em></div></div>";
+      plan = move(plan, k ? "alt" : "work", j);
+    }
+    panel.innerHTML =
+      "<small>DAILY STANDUP</small><h3>Team plan</h3>" +
+      rows +
+      '<p>The team picks tasks based on bugs, cash and launch progress. No AI credits used.</p><button data-do="approve">Run this plan ▶</button><button class="row" data-do="back">Change tasks</button>';
+    panel.parentElement.scrollTop = 0;
+    return;
+  }
+  if (a === "approve") {
+    act("delegate");
     return;
   }
   if (a === "lab") {
@@ -352,6 +455,7 @@ office.addEventListener("click", async (e) => {
     return;
   }
   if (a === "restore") {
+    await saving;
     sessionStorage.code = $("#code").value;
     try {
       const data = await restore();
@@ -362,7 +466,7 @@ office.addEventListener("click", async (e) => {
       }
       const recovered = JSON.parse(data);
       if (!validRun(recovered)) throw Error("Invalid snapshot");
-      s = recovered;
+      s = upgrade(recovered);
       localStorage.founder1 = data;
       selected = -1;
       render();
@@ -373,6 +477,7 @@ office.addEventListener("click", async (e) => {
     return;
   }
   if (a === "unlock") {
+    await saving;
     sessionStorage.code = $("#code").value;
     try {
       await save(s);
@@ -413,7 +518,7 @@ office.addEventListener("click", async (e) => {
     }
     return;
   }
-  act(a, a === "work" ? selected : i);
+  act(a, a === "work" || a === "alt" ? selected : i);
 });
 function showLab() {
   const product = { ...template, ...s.product };

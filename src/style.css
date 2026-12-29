@@ -681,3 +681,297 @@ label {
 #panel button {
   border-radius: 5px;
 }
+dialog {
+  --pink: #b7a4ff;
+  --gold: #dcff84;
+  padding: 1vh 3vw;
+  background: #131217;
+}
+.layout {
+  overflow: hidden;
+  grid-template-columns: minmax(0, 1fr) clamp(350px, 32vw, 500px);
+  gap: 2vw;
+}
+.floor {
+  min-width: 0;
+  align-self: center;
+}
+.roomhead,
+#forecast,
+.metrics {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.roomhead {
+  padding: 10px 0;
+}
+#studioName {
+  font: 700 19px var(--sans);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+#week {
+  display: flex;
+  gap: 4px;
+  flex-shrink: 0;
+}
+#week i {
+  height: 9px;
+  width: clamp(14px, 2.1vw, 36px);
+  background: #373346;
+}
+#week .past {
+  background: var(--pink);
+}
+#week .now {
+  background: var(--gold);
+}
+.scene {
+  width: min(100%, max(250px, calc((100dvh - 300px) * 1.5)));
+}
+#desks button {
+  position: absolute;
+  background: var(--lime);
+  padding: 0;
+  width: clamp(29px, 3vw, 48px);
+  aspect-ratio: 1;
+  border: 2px solid #141218;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  box-shadow: 0 3px #141218;
+  font: 700 25px var(--sans);
+}
+#desks [data-i="0"] {
+  left: 28%;
+  top: 59%;
+}
+#desks [data-i="1"] {
+  left: 46%;
+  top: 43%;
+}
+#desks [data-i="2"] {
+  left: 69%;
+  top: 62%;
+}
+#desks button:hover {
+  background: white;
+  text-decoration: none;
+}
+#notice {
+  background: #292638;
+  padding: 11px 16px;
+  border-left: 4px solid var(--pink);
+  border-radius: 4px;
+  font-size: 14px;
+}
+#forecast {
+  font-size: 13px;
+  padding: 12px 0;
+  color: #c5c1d9;
+}
+#forecast b {
+  color: #fff;
+}
+.minus,
+#forecast .minus {
+  color: #ff997d;
+}
+.plus,
+#forecast .plus {
+  color: var(--lime);
+}
+aside {
+  font-family: var(--sans);
+  font-size: 16px;
+  scrollbar-width: thin;
+  scrollbar-color: #555263 transparent;
+  padding: 16px 14px;
+}
+aside h3 {
+  line-height: 1.55;
+  margin: 9px 0;
+}
+.hud,
+.bottom {
+  font-size: 15px;
+}
+.hud button,
+.bottom button {
+  border-radius: 6px;
+}
+#next {
+  background: var(--lime);
+}
+#reset,
+#exit {
+  color: #eeebff;
+  background: #2d2939;
+}
+.metrics {
+  flex-wrap: wrap;
+  font: 12px "Space Mono";
+  color: #ccc6df;
+}
+.hint,
+aside p {
+  color: #c4c0d0;
+  font-size: 15px;
+  line-height: 1.4;
+}
+.risk {
+  color: #ffaa85;
+}
+#panel em {
+  font-size: 13px;
+  display: block;
+  font-style: normal;
+  font-weight: 500;
+  line-height: 1.35;
+}
+.hire,
+.plan,
+.task {
+  line-height: 1.35;
+  padding: 9px 13px;
+}
+.hire em,
+.plan em {
+  color: #ccc6df;
+}
+.hire:hover {
+  background: #39364b;
+  text-decoration: none;
+}
+.hire span {
+  font-size: 14px;
+}
+.plan {
+  margin: 8px 0;
+  border-radius: 6px;
+}
+.task {
+  background: #302e3d;
+  color: #fff;
+  text-align: left;
+  padding: 15px;
+}
+.recommended {
+  background: var(--lime);
+  color: #141218;
+}
+.offer {
+  padding: 14px;
+  background: #302744;
+  border: 1px solid #815da1;
+  border-radius: 8px;
+  margin: 10px 0;
+}
+.offer h4 {
+  font-size: 20px;
+  margin: 4px 0;
+  line-height: 1.15;
+}
+.offer small {
+  color: #f3beff;
+  font-size: 11px;
+}
+.offer p {
+  margin: 4px 0 8px;
+}
+.offer div {
+  display: flex;
+  gap: 8px;
+}
+.offer button {
+  font-size: 14px;
+  background: #eee3ff;
+  line-height: 1.2;
+  padding: 10px 3px;
+  margin: 0;
+}
+.offer em {
+  margin-top: 5px;
+}
+.result {
+  font-weight: bold;
+  font-size: 20px;
+  color: var(--lime);
+}
+#history {
+  font-size: 13px;
+  line-height: 1.75;
+  color: #a9a4be;
+}
+#panel .lab {
+  color: #191426;
+}
+.actor {
+  width: 9%;
+}
+.actor span {
+  border-radius: 3px;
+}
+#panel .row svg {
+  flex-shrink: 0;
+}
+@media (max-width: 740px) {
+  .layout {
+    overflow: visible;
+  }
+  .hud,
+  .bottom {
+    font-size: 12px;
+    gap: 5px;
+  }
+  .scene {
+    width: min(100%, 370px);
+    margin: 0 auto;
+  }
+  .roomhead {
+    padding: 6px 0;
+  }
+  #notice,
+  #forecast {
+    font-size: 11px;
+    padding: 7px;
+  }
+  #studioName {
+    font-size: 15px;
+  }
+  #forecast b {
+    display: block;
+  }
+  aside {
+    padding: 8px 0 16px;
+  }
+  .bottom {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    padding: 8px 4vw calc(8px + env(safe-area-inset-bottom));
+  }
+  dialog[open] {
+    scroll-padding: 65px 0 calc(80px + env(safe-area-inset-bottom));
+    padding-bottom: calc(65px + env(safe-area-inset-bottom));
+  }
+  .metrics {
+    font-size: 11px;
+  }
+}
+@media (min-width: 741px) and (max-height: 570px) {
+  .layout {
+    overflow: auto;
+    align-items: start;
+  }
+  .hud,
+  .bottom {
+    padding: 5px;
+  }
+  .floor {
+    align-self: start;
+  }
+}

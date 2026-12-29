@@ -22,7 +22,16 @@ export const brief = (role, text, url, s, headline = false) =>
     headline,
     text,
     url,
-    stats: [s.cash, s.day, s.users, s.build, s.design].join(", "),
+    stats: [
+      s.cash,
+      s.day,
+      s.users,
+      s.build,
+      s.design,
+      s.bugs,
+      s.waiting,
+      Number(s.sent),
+    ].join(", "),
   });
 export async function voice() {
   const stream = await navigator.mediaDevices.getUserMedia({ audio: true });

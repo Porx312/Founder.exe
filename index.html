@@ -24,13 +24,13 @@
 <div class="tape"><div class="wrap"><span><i>01</i> Hire a team</span><b>✳</b><span><i>02</i> Build a product</span><b>✳</b><span><i>03</i> Find customers</span></div></div>
 <main>
 <section id="game" class="wrap"><small>01 / HOW TO PLAY</small><h2>Your first week.</h2>
-<div class="steps"><article><b>Day 1</b><h3>Open the office</h3><p>Give your product a name. Hire Alex and assign a feature. Each employee gets one task a day.</p></article><article><b>Day 2</b><h3>Ship a prototype</h3><p>Finish your second feature and launch. Bring in Mia to improve the design and attract more customers.</p></article><article><b>Days 2–7</b><h3>Cover payroll</h3><p>Run campaigns with Leo. Each customer pays $100 a day. Reach 20 and keep cash in the bank.</p></article></div>
+<div class="steps"><article><b>Day 1</b><h3>Open the office</h3><p>Give your product a name. Hire Alex and build a feature. Assign tasks yourself or approve the team’s daily plan.</p></article><article><b>Day 2</b><h3>Ship a prototype</h3><p>Finish your second feature and launch. Bring in Mia to improve the design and attract more customers.</p></article><article><b>Days 2–7</b><h3>Cover payroll</h3><p>Pick a deal, run campaigns and fix bugs before they cost you clients. Keep 20 paying customers and cash in the bank.</p></article></div>
 <button class="launch">▶ Enter office</button></section>
 <section id="crew" class="wrap"><small>02 / TEAM</small><h2>Meet your hires.</h2><div class="people"></div></section>
 <section id="stack" class="wrap"><small>03 / FOR THE JUDGES</small><h2>Under the hood.</h2><p id="mode"></p><div id="partners"></div></section>
 <footer class="wrap">FOUNDER.EXE / CODEPORX <a href="#">BACK TO TOP ↑</a></footer>
 </main>
 <dialog id="office"><div class="hud"><button id="exit" aria-label="Exit to landing page">←</button><b>DAY <span id="day"></span>/7</b><b id="money"></b><span id="users"></span></div>
-<div class="layout"><div class="scene"><img src="/room.webp" alt="The studio"><div id="sprites"></div></div><aside><div id="panel"></div><div id="history"></div></aside></div>
+<div class="layout"><div class="floor"><div class="roomhead"><b id="studioName"></b><div id="week"></div></div><div class="scene"><img src="/room.webp" alt="The studio"><div id="desks"></div><div id="sprites"></div></div><div id="notice" role="status"></div><div id="forecast"></div></div><aside><div id="panel"></div><div id="history"></div></aside></div>
 <div class="bottom"><button id="reset">Restart</button><span id="status"></span><button id="next">End day →</button></div></dialog>
 <script type="module" src="/src/main.js"></script></body></html>
