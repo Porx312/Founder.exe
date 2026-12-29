@@ -788,3 +788,228 @@ summary {
   margin: 0;
   accent-color: var(--accent);
 }
+#modal:has(.scan, #review .report, .evidence) {
+  width: min(590px, 94vw);
+}
+.scan {
+  background: #191830;
+  color: #d4d7ed;
+  padding: 17px;
+  border-radius: 12px;
+  font: 12px/1.6 var(--mono);
+  margin: 14px 0;
+}
+.scan strong {
+  color: white;
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  font-size: 14px;
+}
+.scan strong i {
+  height: 10px;
+  width: 10px;
+  border: 2px solid #8378ff;
+  border-top-color: transparent;
+  border-radius: 50%;
+  animation: scan 1s linear infinite;
+}
+@keyframes scan {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.scan progress {
+  width: 100%;
+  height: 8px;
+  accent-color: #9187ff;
+  margin: 12px auto;
+}
+.scan .counters {
+  display: flex;
+  gap: 14px;
+  flex-wrap: wrap;
+  color: #b8afff;
+}
+.logfiles {
+  margin: 12px 0;
+  overflow: hidden;
+}
+.signal {
+  color: #70edc4;
+}
+.signal small {
+  color: #a6a6cc;
+  margin-left: 5px;
+}
+#content .report h3,
+.evidence h3 {
+  margin: 12px 0 7px;
+  font-size: 17px;
+}
+#content .report p,
+#content .evidence p {
+  margin: 7px 0;
+  font-size: 13px;
+}
+#content .report small,
+#content .evidence small {
+  font-size: 12px;
+  color: #59617d;
+}
+.routeBox,
+.moduleList,
+.connectionList {
+  overflow: auto;
+  max-height: 240px;
+  margin: 9px 0;
+}
+.routeBox {
+  background: #f4f4ff;
+  padding: 10px;
+  border-radius: 8px;
+  max-height: 160px;
+}
+.routeBox div,
+.relation summary,
+.moduleList div {
+  font-size: 13px;
+  padding: 4px 0;
+  overflow-wrap: anywhere;
+}
+.routeBox small,
+.relation small {
+  display: inline-block;
+  margin-left: 6px;
+}
+.relation i {
+  font-style: normal;
+  color: var(--accent);
+}
+#content .relation {
+  padding: 5px;
+}
+.relation div {
+  background: #f6f7fc;
+  padding: 8px;
+  margin-bottom: 4px;
+  font: 12px var(--mono);
+}
+#mapBtn {
+  white-space: nowrap;
+  color: var(--accent);
+  font-size: 13px;
+}
+@media (max-width: 670px) {
+  #mapBtn {
+    font-size: 11px;
+  }
+  #tabs {
+    gap: 5px;
+  }
+  #tabs:has(#mapBtn:not([hidden])) #state {
+    display: none;
+  }
+}
+.depMap {
+  background-color: #f6f7ff;
+  background-image: radial-gradient(#d5d9f4 0.8px, transparent 1px);
+  background-size: 14px 14px;
+  border: 1px solid #e3e5fa;
+  overflow: auto;
+  max-height: 300px;
+  border-radius: 10px;
+  margin: 12px 0;
+}
+.depMap svg {
+  display: block;
+  width: 100%;
+  margin: auto;
+  max-width: 570px;
+}
+.scanResults {
+  font-size: 13px;
+  color: var(--accent);
+  margin-bottom: 13px;
+}
+#progress .depMap {
+  max-height: 195px;
+}
+#modal:has(.report) {
+  width: min(1040px, 96vw);
+}
+#modal:has(.report) #skip {
+  display: none;
+}
+.report .evidence {
+  margin-top: 20px;
+}
+@media (min-width: 851px) {
+  .report {
+    display: grid;
+    grid-template-columns: 42% minmax(0, 1fr);
+    column-gap: 26px;
+    align-content: start;
+    grid-template-rows: auto auto auto auto auto 1fr;
+  }
+  .report > :not(.evidence) {
+    grid-column: 1;
+  }
+  .report .evidence {
+    grid-row: 1/7;
+    grid-column: 2;
+    margin: 0;
+    padding-left: 22px;
+    border-left: 1px solid var(--line);
+    min-width: 0;
+  }
+  #content .report button {
+    align-self: start;
+    margin: 5px 0;
+  }
+  #content .report .routeBox {
+    max-height: 210px;
+  }
+  #content .report .routeBox div {
+    padding: 10px 0;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 4px;
+    border-bottom: 1px solid #e3e4f2;
+  }
+  #content .report .routeBox div:last-child {
+    border: 0;
+  }
+  #content .report .routeBox small {
+    text-align: right;
+  }
+  .report .connectionList {
+    max-height: 160px;
+  }
+  .report .depMap {
+    max-height: 325px;
+  }
+}
+@media (max-width: 850px) {
+  #modal:has(.report) {
+    width: min(590px, 94vw);
+  }
+  .report {
+    display: flex;
+    flex-direction: column;
+  }
+  .report .evidence {
+    display: contents;
+  }
+  .report .depMap {
+    order: -1;
+  }
+  .report > h3,
+  .report > .scanResults {
+    order: -2;
+  }
+  .report .evidence > h3 {
+    margin-top: 16px;
+  }
+}

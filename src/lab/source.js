@@ -64,7 +64,7 @@ export function parseSource(value) {
   return { url: url.href, title: host.slice(0, 60) };
 }
 
-async function read(url, signal, limit = 250000) {
+export async function read(url, signal, limit = 250000) {
   const response = await fetch(url, {
     credentials: "omit",
     referrerPolicy: "no-referrer",
@@ -90,7 +90,7 @@ async function read(url, signal, limit = 250000) {
   }
   return text + decoder.decode();
 }
-const wanted = [
+export const wanted = [
   "package.json",
   "compose.yaml",
   "compose.yml",

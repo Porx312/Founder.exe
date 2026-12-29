@@ -57,6 +57,9 @@ Lab tools uses the same server configuration as the game. With a trusted preview
 
 ### Import a StackLab architecture
 
-Use Import URL for a public GitHub repository root, a Markdown file, or a public HTTPS documentation page. The browser reads supported manifests, Compose service names and images, and the README at the repository root on the default branch. It does not clone, install or run the project. README-only mentions are optional when there are manifest matches. Review the draft before opening it. Every route, capacity, role and traffic rate is a simulation assumption.
+Use Import URL for a public GitHub repository root, a Markdown file, or a public HTTPS documentation page. The browser indexes the public default branch, then reads up to 48 prioritized files (150 KB each), skipping generated directories and tests. The live scan shows pending reads, completed files and failures. If the tree is unavailable, the importer falls back to root manifests and README. It never installs or executes the repository. Review the draft before opening it. Every route, capacity, role and traffic rate is a simulation assumption.
 
 If cross-origin access fails, use Paste docs or enable private AI refinement. That mode sends public excerpts to Gemini through Mastra, with Firecrawl for inaccessible documentation links. Import requests skip Supermemory. Avoid secrets, signed links and private URLs. Imported diagrams use the same local persistence, undo and snapshot features as manual diagrams.
+
+
+The Source map groups static relationships by folder. It links supported imports, matching HTTP paths, Convex calls, provider references and Compose dependencies to source lines. The list is limited to 80 service pairs and 500 internal links. The map is kept in memory until reload. Only the editable simulation is saved or shared. Optional integrations stay outside the simulated read path. Compare the code model with a manifest estimate or an optional AI draft when available. Static patterns can miss dynamic calls or aliases and can include unused dependencies.

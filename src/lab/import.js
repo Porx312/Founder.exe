@@ -1,5 +1,7 @@
 import { call, cloud } from "../services";
-import { parseSource, repoFiles, documentation, generate } from "./source";
+import { scan, summaries } from "./scan";
+import { activity, scanReview } from "./explorer";
+import { parseSource, documentation, generate } from "./source";
 import { simulate, kinds } from "./model";
 import { icon } from "./art";
 const $ = (q) => document.querySelector(q);
@@ -8,13 +10,13 @@ export function importer({ dialog, btn, esc, replace }, first = false) {
     "Start from a link",
     `
  <form id="sourceForm">
- <p>Turn a public repository or documentation page into an editable simulation.</p>
+ <p>Trace imports and service calls in up to 48 files from a public GitHub repository, or use a documentation page.</p>
  <label>GitHub repository or docs URL<input id="sourceURL" type="url" inputmode="url" maxlength="500" placeholder="https://github.com/owner/project" autocomplete="off"></label>
  <div class="examples"><button type="button" id="example">Try Founder.exe ↗</button><button type="button" id="paste">Paste docs</button></div>
  <textarea id="pasted" rows="5" maxlength="30000" hidden placeholder="Paste public architecture notes here"></textarea>
  <details id="aiMode" ${cloud ? "" : "hidden"}><summary>Refine with AI · optional</summary>
  <label class="check"><input type="checkbox" id="useAI"> Use Gemini + Mastra</label>
- <div id="private" hidden>Uses one shared credit. Sends public excerpts to Gemini. If the browser can’t read a docs page, Firecrawl will fetch its URL. Keep secrets out.
+ <div id="private" hidden>Uses one shared credit. Sends dependency names, connection summaries and public documentation excerpts to Gemini. If the browser can’t read a docs page, Firecrawl will fetch its URL. Keep secrets out.
  <label>Private preview code<input id="secret" type="password" autocomplete="off"></label></div>
  </details>
  <div id="progress" role="status"></div>
@@ -83,14 +85,17 @@ export function importer({ dialog, btn, esc, replace }, first = false) {
     go.textContent = "Reading source…";
     review.innerHTML = "";
     let files = [],
+      scanState,
       message = "",
       r = null;
     try {
       if (input) files = [{ name: "Notes", text: input }];
       else if (source.repo) {
-        status.textContent = "Checking root manifests, Compose and README…";
-        files = await repoFiles(source.repo, signal);
-        if (!files.length)
+        scanState = await scan(source.repo, signal, (state) =>
+          activity(status, state),
+        );
+        files = summaries(scanState);
+        if (!scanState.loaded.length)
           throw Error(
             "No readable files. Check the public repository URL or paste the README. Private repositories are unsupported.",
           );
@@ -112,19 +117,30 @@ export function importer({ dialog, btn, esc, replace }, first = false) {
           ? "Reviewing components with Gemini…"
           : "Reading with Firecrawl and Gemini…";
         sessionStorage.code = access.value;
-        const excerpts = files
-          .map(
-            (f) =>
-              f.name + "\n" + f.text.slice(0, Math.floor(6000 / files.length)),
-          )
-          .join("\n")
+        const refs =
+          scanState?.report?.rows
+            .map((r) => r.a + " -> " + r.b + " via " + r.refs[0].reason)
+            .join("\n") || "";
+        const excerpts = (
+          refs +
+          "\n" +
+          files
+            .map(
+              (f) =>
+                f.name +
+                "\n" +
+                f.text.slice(0, Math.floor(6000 / files.length)),
+            )
+            .join("\n")
+        )
+          .trim()
           .slice(0, 6400);
         try {
           r = await call("action", "team:ask", {
             role: 0,
             text: "Model the architecture described by the attached source. Use only relevant infrastructure. Assume 500 req/s unless specified.",
             lab: excerpts || "Documentation link",
-            url: files.length ? "" : source.url,
+            url: files.length || source.repo ? "" : source.url,
             stats: "StackLab import",
           });
           if (r.referenceText)
@@ -134,7 +150,7 @@ export function importer({ dialog, btn, esc, replace }, first = false) {
             typeof err.data === "string"
               ? err.data
               : "Check your code, quota or source.";
-          if (!files.length)
+          if (!files.length && !scanState?.report)
             throw Error(
               "Cloud import failed. " +
                 reason +
@@ -144,6 +160,34 @@ export function importer({ dialog, btn, esc, replace }, first = false) {
         }
       }
       if (signal.aborted) return;
+      if (scanState?.report) {
+        let guessed, draft;
+        try {
+          guessed = generate(source.title, files).graph;
+        } catch {}
+        if (r?.answer)
+          try {
+            draft = generate(source.title, files, r.answer).graph;
+          } catch {
+            message = "Invalid AI layout. Showing local results.";
+          }
+        form.hidden = true;
+        scanReview(scanState, review, replace, draft, guessed);
+        if (message) review.prepend(document.createTextNode(message));
+        $("#editSource").onclick = () => {
+          $("#title").textContent = "Start from a link";
+          form.hidden = false;
+          status.innerHTML = "";
+          review.innerHTML = "";
+          modal.scrollTop = 0;
+        };
+        status.innerHTML = "";
+        modal.scrollTop = 0;
+        return;
+      }
+      if (scanState?.rootOnly)
+        message =
+          "Partial scan · GitHub tree unavailable. Root files only. " + message;
       let parsed;
       try {
         parsed = generate(source.title, files, r?.answer);
@@ -185,6 +229,7 @@ export function importer({ dialog, btn, esc, replace }, first = false) {
             );
         $("#applySource").onclick = () => replace(graph);
         $("#editSource").onclick = () => {
+          $("#title").textContent = "Start from a link";
           form.hidden = false;
           review.innerHTML = "";
           status.textContent = "";

@@ -55,3 +55,7 @@ Added GitHub root detection, documentation text import, a review screen and opti
 ### StackLab judge walkthrough · 2026-12-29
 
 [Open the interactive demo](https://founder-exe-one.vercel.app/judges.html). The Redis outage and recovery use the same local simulation model as the full editor. The walkthrough separates the public demo from private partner integrations and links to the implementation and tests.
+
+### StackLab repository analysis · 2026-12-29
+
+Added a live repository scan, source links, a dependency diagram and an editable read model. Imports and route matches are static clues. Simulated traffic stays separate from optional service integrations.

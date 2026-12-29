@@ -1,4 +1,6 @@
 import "./style.css";
+import { detachProof, proofFor, hasReport, openReport } from "./explorer";
+
 import { importer } from "./import";
 import { art, icon } from "./art";
 import {
@@ -244,6 +246,7 @@ function wires() {
     .join("");
 }
 function draw() {
+  $("#mapBtn").hidden = !hasReport(g);
   result = simulate(g);
   $("#undo").disabled = !past.length;
   $("#redo").disabled = !future.length;
@@ -366,6 +369,7 @@ function configure(n) {
   $("#power").onclick = () => power(n);
   $("#remove").onclick = () =>
     mutate("Removed " + n.name, () => {
+      for (const edge of g.edges) if (edge.includes(n.id)) detachProof(g, edge);
       g.nodes = g.nodes.filter((m) => m !== n);
       g.edges = g.edges.filter((e) => !e.includes(n.id));
     });
@@ -549,10 +553,14 @@ document.onpointerup = (e) => {
         " · " +
         fmt(result.flows[[a, b]] || 0) +
         " req/s" +
+        proofFor(g, a, b) +
         btn("cut", "Remove connection", "danger"),
     );
     $("#cut").onclick = () =>
-      mutate("Disconnected route", () => g.edges.splice(d.edge, 1));
+      mutate("Disconnected route", () => {
+        detachProof(g, g.edges[d.edge]);
+        g.edges.splice(d.edge, 1);
+      });
   }
 };
 document.addEventListener("click", (e) => {
@@ -646,3 +654,5 @@ else if (
   localStorage.setItem("stacklab.welcome", "1");
   importer(importActions, true);
 }
+
+$("#mapBtn").onclick = () => openReport(g, dialog);

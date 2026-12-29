@@ -184,3 +184,103 @@ function mockFetch(t, handler) {
   globalThis.fetch = t.mock.fn(handler);
   t.after(() => (globalThis.fetch = previous));
 }
+import { scan, select, summaries } from "./src/lab/scan.js";
+import { architecture, trace } from "./src/lab/trace.js";
+test("Paired request and route link frontend to backend with source evidence", () => {
+  const report = trace([
+    { name: "src/web.js", text: 'import "./form"\nfetch("/users")' },
+    { name: "src/form.ts", text: '// import "mongodb"' },
+    {
+      name: "server/index.ts",
+      text: 'import { Pool } from "pg"\nrouter.get("/users",list)\nimport * as Sentry from "@sentry/node"',
+    },
+  ]);
+  assert.equal(report.modules.length, 2);
+  const link = report.rows.find((e) => e.a === "Web app" && e.b === "Backend");
+  assert.deepEqual(
+    link.refs.map((r) => r.line),
+    [2, 2],
+  );
+  const { graph, proof } = architecture(report, "Test");
+  assert.ok(valid(graph));
+  assert.equal(graph.nodes.length, 4);
+  assert.equal(Object.keys(proof).length, 2);
+  assert.equal(simulate(graph).ok, 500);
+  assert.equal(
+    graph.nodes.some((n) => n.name === "Sentry"),
+    false,
+  );
+});
+test("Compose dependencies keep branches and exclude cycles from simulation", () => {
+  const report = trace([
+    {
+      name: "deploy/compose.yaml",
+      text: "services:\n  api:\n    depends_on: [db, redis]\n  db:\n    image: postgres\n  redis:\n    image: redis",
+    },
+  ]);
+  assert.equal(report.rows.length, 2);
+  const { graph } = architecture(report, "Test");
+  assert.ok(valid(graph));
+  assert.ok(graph.nodes.some((n) => n.k === "cache"));
+});
+test("GitHub scan prioritizes services over source noise, excludes keys and tests", () => {
+  const tree = Array.from({ length: 75 }, (_, n) => ({
+    type: "blob",
+    size: 140,
+    path: "src/page" + n + ".js",
+  }));
+  for (const path of [
+    "server/index.js",
+    "convex/studio.js",
+    "test/ex.js",
+    "node_modules/demo/index.js",
+    "config/credentials.js",
+    ".env",
+    "src/test.js",
+    "tests/files.ts",
+  ])
+    tree.push({ type: "blob", size: 100, path });
+  const selected = select(tree);
+  assert.equal(selected.files.length, 48);
+  assert.ok(selected.files.includes("server/index.js"));
+  assert.ok(selected.files.includes("convex/studio.js"));
+  assert.ok(
+    !selected.files.some((n) => /test|node_modules|credentials|\.env/.test(n)),
+  );
+});
+test("Live scan pins matching commits, tracks unavailable files, and summarizes without sending source", async (t) => {
+  const sha = "a".repeat(40);
+  const files = {
+    "package.json": '{"dependencies":{"convex":"1"}}',
+    "src/app.js":
+      'const sentinel = "local-only";\ncall("action", "team:ask", {})',
+    "convex/team.js": 'ctx.db.query("studios")',
+    "convex/failed.js": null,
+  };
+  mockFetch(t, async (url) => {
+    if (url.includes("/commits?"))
+      return Response.json([{ sha, commit: { tree: { sha: "tree-id" } } }]);
+    if (url.includes("/git/trees/"))
+      return Response.json({
+        sha: "tree-id",
+        tree: Object.keys(files).map((path) => ({
+          path,
+          type: "blob",
+          size: 60,
+        })),
+      });
+    const name = url.split(sha + "/")[1];
+    if (!files[name]) return new Response("", { status: 404 });
+    return new Response(files[name]);
+  });
+  const history = [];
+  const s = await scan("example/repo", new AbortController().signal, (state) =>
+    history.push(state.loaded.length),
+  );
+  assert.equal(s.ref, sha);
+  assert.ok(history.includes(1));
+  assert.deepEqual(s.failed, ["convex/failed.js"]);
+  assert.equal(s.report.rows.length, 2);
+  assert.ok(s.report.modules[0].target.includes("ask"));
+  assert.ok(!JSON.stringify(summaries(s)).includes("local-only"));
+});
