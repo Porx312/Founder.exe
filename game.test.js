@@ -72,3 +72,34 @@ test("capabilities reveal booleans only", async () => {
   assert.equal(Object.keys(keys).length, 6);
   assert(Object.values(keys).every((v) => typeof v === "boolean"));
 });
+
+import { deployment } from "./deploy-env.js";
+const oidc = {
+  VERCEL_ENV: "production",
+  VERCEL_OIDC_TOKEN: "test",
+  CONVEX_DEPLOY_CONFIG: "test",
+  CONVEX_DEPLOY_KEY: "<ignore_deploy_key>",
+};
+test("deployment skips OIDC only for an explicit production key", () => {
+  const env = { ...oidc, CONVEX_DEPLOY_KEY: "prod:sample-1|test" };
+  const { child } = deployment(env);
+  assert.equal(child.CONVEX_DEPLOY_CONFIG, undefined);
+  assert.equal(child.CONVEX_DEPLOY_KEY, env.CONVEX_DEPLOY_KEY);
+  assert.equal(env.CONVEX_DEPLOY_CONFIG, "test");
+  assert.equal(deployment(oidc).child.CONVEX_DEPLOY_CONFIG, "test");
+  assert.equal(
+    deployment({ ...oidc, FOUNDER_CONVEX_DEPLOY_KEY: "prod:other-1|test" })
+      .child.CONVEX_DEPLOY_KEY,
+    "prod:other-1|test",
+  );
+});
+test("no production push from previews or using a development key", () => {
+  assert.equal(deployment({ ...oidc, VERCEL_ENV: "preview" }), null);
+  assert.equal(
+    deployment({
+      VERCEL_ENV: "production",
+      CONVEX_DEPLOY_KEY: "dev:sample-1|test",
+    }),
+    null,
+  );
+});

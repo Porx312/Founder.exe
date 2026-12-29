@@ -32,3 +32,7 @@ The Vite build recognizes VITE_CONVEX_URL, NEXT_PUBLIC_CONVEX_URL or CONVEX_URL 
 Only share PREVIEW_CODE with trusted testers. Product Studio can send the typed headline and audience to Mastra with optional Firecrawl and Supermemory context. Recordings use AssemblyAI. Add DAYTONA_API_KEY on Convex to run a structural HTML audit. The preview code grants access to paid actions. The audit uploads the current page including any contact address. The Python process checks metadata and markup without running user code. The key indicators are configuration checks, not service health checks. Use Python 3 for the local audit test. The browser does not need Python.
 
 If Convex deployment fails, the build prints a warning and publishes a local-only game. Run npm run deploy:convex with an authenticated project to troubleshoot the backend separately.
+
+### Vercel resource token 404
+
+In Production the build prefers a dedicated production deployment key. If the Vercel integration manages CONVEX_DEPLOY_KEY, set FOUNDER_CONVEX_DEPLOY_KEY in the Vercel project's Production environment with the deployment key generated for this project's Convex production deployment. Never put that key into any public Vite variable. Without a production key the CLI uses the integration's OIDC exchange. A 404 there means Vercel did not issue a resource token. Check the linked resource on this Vercel project or use the dedicated key and redeploy.
