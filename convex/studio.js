@@ -41,3 +41,26 @@ export const capabilities = query({
     daytona: !!process.env.DAYTONA_API_KEY,
   }),
 });
+
+// A room is a separate studio UUID. Reject updates made on stale revisions.
+export const commitLab = mutation({
+  args: { ...identity, snapshot: v.string(), revision: v.number() },
+  handler: async (ctx, args) => {
+    guard(args);
+    if (args.snapshot.length > 20000) throw Error("Layout too large");
+    const row = await ctx.db
+      .query("studios")
+      .withIndex("by_studio", (q) => q.eq("studio", args.studio))
+      .unique();
+    const prior = row ? JSON.parse(row.snapshot) : { revision: 0 };
+    if (prior.revision !== args.revision) throw Error("Refresh room");
+    const revision = prior.revision + 1;
+    const snapshot = JSON.stringify({
+      revision,
+      layout: JSON.parse(args.snapshot),
+    });
+    if (row) await ctx.db.patch(row._id, { snapshot });
+    else await ctx.db.insert("studios", { studio: args.studio, snapshot });
+    return revision;
+  },
+});

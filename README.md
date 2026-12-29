@@ -40,3 +40,15 @@ If Convex deployment fails, the build prints a warning and publishes a local-onl
 In Production the build prefers a dedicated production deployment key. If the Vercel integration manages CONVEX_DEPLOY_KEY, set FOUNDER_CONVEX_DEPLOY_KEY in the Vercel project's Production environment with the deployment key generated for this project's Convex production deployment. Never put that key into any public Vite variable. Without a production key the CLI uses the integration's OIDC exchange. A 404 there means Vercel did not issue a resource token. Check the linked resource on this Vercel project or use the dedicated key and redeploy.
 
 AI requests require PREVIEW_CODE. Use an unbilled Gemini project with free-tier access. The shared demo caps attempts at 4 per UTC minute, 20 per UTC day and 10 per browser studio per UTC day. These limits are independent of provider billing and quotas. Voice, research, memory and sandbox services have separate usage policies. No fallback to another model provider.
+
+## StackLab
+
+Open [StackLab](https://founder-exe-one.vercel.app/stacklab.html) or visit /stacklab.html in the Vite dev server. The original game stays on the root route. StackLab is a local read-traffic model with optional private connected tools. ProjectD is an illustrative scenario, with synthetic metrics and no access to production systems.
+
+1. Choose ProjectD, then Inject fault → Stop Redis. Database demand goes from 540 to 1,800 requests/sec. 1,100 requests/sec fail.
+2. Click PostgreSQL and set capacity to 2,000. Observe recovery, then restore Redis. Try stopping one API replica.
+3. Choose Blank canvas, add Clients, API and a store. Connect each output to its destination. Select any line to remove it. Share a snapshot or export JSON. Snapshot links contain the layout in the URL fragment. Keep secrets out of all fields.
+
+The graph accepts up to 32 nodes and 80 directed edges without cycles. Node capacity is a hard limit. Non-balancer nodes split evenly across all outgoing edges. Balancers skip offline children. Offline caches pass traffic downstream. Requests finish at stores or cache hits. Mean latency covers successful requests only. The model omits queues, timeouts, replication, retries and bandwidth. Pause freezes the timeline while allowing estimates for edits.
+
+Lab tools uses the same server configuration as the game. With a trusted preview code, ask Mastra and Gemini for advice or generate a validated topology from a prompt. AssemblyAI transcribes optional voice prompts. Firecrawl can supply a reference. Supermemory uses a separate StackLab tag. Convex rooms use explicit publish and pull with revision checks. Daytona runs a fixed Python SQLite experiment in isolation and shares the demo quota with AI calls. It does not benchmark the simulated services. Keep the code private and use only non-sensitive sample data.

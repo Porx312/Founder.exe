@@ -4,7 +4,7 @@ if (import.meta.env.VITE_SENTRY_DSN)
   import("@sentry/browser").then((s) =>
     s.init({ dsn: import.meta.env.VITE_SENTRY_DSN, sendDefaultPii: false }),
   );
-async function call(method, name, args) {
+export async function call(method, name, args) {
   const { ConvexHttpClient } = await import("convex/browser");
   const client = new ConvexHttpClient(import.meta.env.VITE_CONVEX_URL);
   if (!localStorage.studioId) localStorage.studioId = crypto.randomUUID();

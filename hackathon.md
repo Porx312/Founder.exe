@@ -43,3 +43,7 @@ Replaced the splash screen with a playable office preview. Added Product Studio,
 
 ### 2026-12-29
 Switched Mastra agents to Gemini 3.1 Flash-Lite. Added server-side reservation limits and disabled automatic model retries. Tested provider routing with a simulated Google response.
+
+### StackLab · 2026-12-29
+
+Added a separate infrastructure playground at /stacklab.html. The public simulation is local. Convex private rooms use studio:load and studio:commitLab with explicit revision checks. The optional architect uses team:ask and team:voice with separate memory tags, and checks:bench runs an isolated SQLite experiment. Local tests exercise the simulation, revision conflicts, generated layout checks and the SQLite script. Live external calls require private access.

@@ -1,5 +1,8 @@
 import re,base64,pathlib as p
-root=p.Path('dist')
+import os,subprocess,tempfile
+tmp=tempfile.TemporaryDirectory()
+root=p.Path(tmp.name)
+subprocess.run(["node","node_modules/vite/bin/vite.js","build","--outDir",str(root)],env={**os.environ,"FOUNDER_SINGLE":"1","FOUNDER_OFFLINE":"1"},check=True)
 html=(root/'index.html').read_text()
 css=next(root.glob('assets/index*.css')).read_text()
 js=next(root.glob('assets/index*.js')).read_text()

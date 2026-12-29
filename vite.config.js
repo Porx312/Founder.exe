@@ -19,9 +19,18 @@ export default defineConfig(({ mode }) => {
   ].find((x) => /^https:\/\/[\w-]+@[\w.-]+\/\d+$/.test(x || ""));
   return {
     base: "./",
-    build: { assetsInlineLimit: 10000000 },
+    build: {
+      rollupOptions: {
+        input: process.env.FOUNDER_SINGLE
+          ? ["index.html"]
+          : ["index.html", "stacklab.html"],
+      },
+      assetsInlineLimit: 10000000,
+    },
     define: {
-      "import.meta.env.VITE_CONVEX_URL": JSON.stringify(process.env.FOUNDER_OFFLINE ? "" : convex || ""),
+      "import.meta.env.VITE_CONVEX_URL": JSON.stringify(
+        process.env.FOUNDER_OFFLINE ? "" : convex || "",
+      ),
       "import.meta.env.VITE_SENTRY_DSN": JSON.stringify(sentry || ""),
     },
   };

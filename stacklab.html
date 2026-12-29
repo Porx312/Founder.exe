@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>StackLab — Infrastructure playground</title>
+    <meta name="theme-color" content="#f6f8fc" />
+  </head>
+  <body>
+    <header>
+      <div class="brand">
+        <svg viewBox="0 0 36 36" width="34">
+          <path fill="#3529c1" d="M1 24l17-9 17 9-17 10z" />
+          <path
+            fill="#9888ff"
+            stroke="white"
+            stroke-width="2"
+            d="M1 17l17-9 17 9-17 10z"
+          />
+          <path
+            fill="#5745ff"
+            stroke="white"
+            stroke-width="2"
+            d="M1 10l17-9 17 9-17 10z"
+          /></svg
+        >StackLab
+      </div>
+      <button id="project" class="plain" title="Open a scenario">
+        <span data-icon="folder"></span><b id="name"></b
+        ><span data-icon="down"></span>
+      </button>
+      <div class="grow"></div>
+      <button id="share" class="plain">
+        <span data-icon="share"></span><span class="wide">Share</span></button
+      ><button id="tools"><span data-icon="spark"></span>Lab tools</button
+      ><button id="toggle" class="primary"></button>
+    </header>
+    <main>
+      <aside id="library">
+        <div class="caption">Components</div>
+        <div id="items"></div>
+        <div class="grow"></div>
+        <button class="plain" id="help">
+          <span data-icon="help"></span>How to play
+        </button>
+      </aside>
+      <section id="space">
+        <div id="canvas" tabindex="0" aria-label="Architecture canvas">
+          <div id="world">
+            <svg id="wires" width="1" height="1"></svg>
+            <div id="nodes"></div>
+          </div>
+        </div>
+        <div id="traffic">
+          <div>
+            <label for="load">Traffic</label><output id="rate"></output>
+          </div>
+          <input id="load" type="range" min="0" max="10000" step="50" />
+        </div>
+        <div id="bar">
+          <button id="plus" title="Add component" data-icon="plus"></button
+          ><button id="undo" title="Undo" data-icon="undo"></button
+          ><button id="redo" title="Redo" data-icon="redo"></button
+          ><button id="reset" title="Reset scenario" data-icon="reset"></button>
+        </div>
+        <div id="empty">Drag in a Clients node to start.</div>
+        <div id="zoom">
+          <button id="less" title="Zoom out" data-icon="minus"></button
+          ><button id="scale" title="Fit to view"></button
+          ><button id="more" title="Zoom in" data-icon="plus"></button
+          ><button id="fit" title="Fit to view" data-icon="fit"></button>
+        </div>
+        <button id="fault"><span data-icon="bolt"></span>Inject fault</button>
+        <div id="toast" role="status" hidden></div>
+      </section>
+      <section id="monitor">
+        <div id="tabs">
+          <button class="active" id="metrics">
+            <span data-icon="pulse"></span>Metrics</button
+          ><button id="log">
+            <span data-icon="list"></span>Events <small id="count"></small>
+          </button>
+          <div class="grow"></div>
+          <span id="state"></span><span id="clock"></span>
+        </div>
+        <div id="graphs"></div>
+        <div id="events" hidden></div>
+      </section>
+    </main>
+    <dialog id="modal">
+      <div class="heading">
+        <b id="title"></b
+        ><button data-icon="x" title="Close" id="close"></button>
+      </div>
+      <div id="content"></div>
+    </dialog>
+    <script type="module" src="/src/lab/main.js"></script>
+  </body>
+</html>
