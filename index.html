@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Founder.exe — Startup simulator</title></head>
+<body>
+<header>
+<div class="top"><b><i></i> FOUNDER.EXE</b><span>CONVEX BUILD BREAK <em> / </em> 2026</span><a href="#stack">TECH STACK ↘</a></div>
+<div class="center">
+<h1 aria-label="Founder.exe"></h1>
+<p><mark>Build a startup. Hire a team. Stay alive.</mark></p>
+<div id="bot" aria-hidden="true"></div>
+<button class="play"><span>▶</span> Press start</button>
+</div>
+<div class="skyline"></div>
+<nav><a href="#game">The game</a><a href="#crew">Meet the team</a><a href="#stack">Tech stack</a></nav>
+</header>
+<main>
+<section id="game"><small>01 / THE GAME</small>
+<h2>YOU'RE THE<br><strong>FOUNDER.</strong></h2>
+<div class="intro"><div><p>You have <mark>$10,000</mark>, an empty office and seven days to launch a product.</p><p>Hire specialists, choose what to build and get your first customers before payroll eats your budget.</p><button class="launch">▶ Enter office</button></div><button id="preview" aria-label="Play in the office"><img src="/room.webp" alt="Isometric startup office"></button></div></section>
+<section id="crew"><small>02 / MEET THE TEAM</small><h2>FIRST HIRES.</h2><div class="people"></div></section>
+<section id="stack"><small>03 / FOR THE JUDGES</small><h2>TECH STACK.</h2><p id="mode"></p><div id="partners"></div></section>
+<footer>FOUNDER.EXE &nbsp; © CODEPORX <a href="#">BACK TO TOP ↑</a></footer>
+</main>
+<dialog id="office"><div class="hud"><button id="exit" aria-label="Exit to landing page">←</button><b>DAY <span id="day"></span>/7</b><b id="money"></b><span id="users"></span></div>
+<div class="layout"><div class="scene"><img src="/room.webp" alt="The studio"><div id="sprites"></div></div><aside><div id="panel"></div><div id="history"></div></aside></div>
+<div class="bottom"><button id="reset">Restart</button><span id="status"></span><button id="next">End day →</button></div></dialog>
+<script type="module" src="/src/main.js"></script></body></html>
