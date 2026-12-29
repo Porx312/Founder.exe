@@ -103,3 +103,27 @@ test("no production push from previews or using a development key", () => {
     null,
   );
 });
+
+import { diagnose } from "./deploy-diagnostic.js";
+test("failure markers are fixed labels only", () => {
+  assert.equal(
+    diagnose("HTTP 404 Minting a Vercel token for convex failed"),
+    "init-integration",
+  );
+  assert.equal(
+    diagnose(
+      "npm warn install-scripts\nUploading functions to Convex...\n401 Unauthorized",
+    ),
+    "upload-credential",
+  );
+  assert.equal(
+    diagnose("npm warn Unknown env config cache-dir"),
+    "init-unknown",
+  );
+  assert.equal(
+    diagnose(
+      "Uploading functions to Convex... Cannot find module foo, private text",
+    ),
+    "upload-node-package",
+  );
+});

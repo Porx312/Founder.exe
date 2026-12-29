@@ -3,7 +3,9 @@ import { deployment } from "./deploy-env.js";
 import { build } from "vite";
 import { rmSync, readFileSync, writeFileSync } from "node:fs";
 
+import { diagnose } from "./deploy-diagnostic.js";
 async function publish() {
+  let diagnostic;
   const config = deployment(process.env);
   if (config) {
     console.info("Convex deployment via " + config.mode);
@@ -20,7 +22,11 @@ async function publish() {
       ],
       { stdio: "inherit" },
     );
+    if (result.stdout) process.stdout.write(result.stdout);
+    if (result.stderr) process.stderr.write(result.stderr);
     if (result.status === 0) return;
+    diagnostic = diagnose([result.stdout, result.stderr].join("\n"));
+    console.warn("Founder build diagnostic:", diagnostic);
     if (config.mode === "Vercel integration")
       console.warn(
         "Check the attached Convex resource or set FOUNDER_CONVEX_DEPLOY_KEY in Vercel Production.",
@@ -33,9 +39,16 @@ async function publish() {
   }
   await build();
   if (config) {
-    const mode = config.mode === "Vercel integration" ? "integration" : "deploy";
+    const mode =
+      config.mode === "Vercel integration" ? "integration" : "deploy";
     const html = readFileSync("dist/index.html", "utf8");
-    writeFileSync("dist/index.html", html.replace("<head>", `<head><meta name="founder-runtime" content="local-fallback-${mode}">`));
+    writeFileSync(
+      "dist/index.html",
+      html.replace(
+        "<head>",
+        `<head><meta name="founder-runtime" content="local-fallback-${mode}-${diagnostic}">`,
+      ),
+    );
   }
 }
 await publish();
