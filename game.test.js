@@ -127,3 +127,29 @@ test("failure markers are fixed labels only", () => {
     "upload-node-package",
   );
 });
+
+import { mkdirSync } from "node:fs";
+import { resolve } from "node:path";
+test("build forwards production environment to the actual subprocess", () => {
+  const cwd = mkdtempSync(join(tmpdir(), "founder-build-"));
+  try {
+    const cli = join(cwd, "node_modules/convex/bin");
+    mkdirSync(cli, { recursive: true });
+    writeFileSync(
+      join(cli, "main.js"),
+      `
+ const env=process.env
+ if (env.CONVEX_DEPLOY_CONFIG || env.CONVEX_DEPLOY_KEY!=="prod:sample-1|test") process.exit(1)
+ console.log("child environment verified")
+ `,
+    );
+    const out = execFileSync(process.execPath, [resolve("build.js")], {
+      cwd,
+      encoding: "utf8",
+      env: { ...oidc, FOUNDER_CONVEX_DEPLOY_KEY: "prod:sample-1|test" },
+    });
+    assert.match(out, /child environment verified/);
+  } finally {
+    rmSync(cwd, { recursive: true });
+  }
+});

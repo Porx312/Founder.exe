@@ -20,7 +20,12 @@ async function publish() {
         "--cmd",
         "npm run build:web",
       ],
-      { stdio: "inherit" },
+      {
+        stdio: ["ignore", "pipe", "pipe"],
+        encoding: "utf8",
+        maxBuffer: 8 * 1024 * 1024,
+        env: config.child,
+      },
     );
     if (result.stdout) process.stdout.write(result.stdout);
     if (result.stderr) process.stderr.write(result.stderr);
