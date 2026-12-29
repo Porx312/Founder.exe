@@ -1,41 +1,22 @@
 import "./style.css";
-import { logo, bot, person } from "./art";
+import { bot, person } from "./art";
 import { team, initial, move, payroll } from "./game";
-import { cloud, save, restore, brief, voice, ready } from "./services";
+import { template, productPage } from "./product";
+import {
+  audit,
+  capabilities,
+  cloud,
+  save,
+  restore,
+  brief,
+  voice,
+  ready,
+} from "./services";
 const $ = (q) => document.querySelector(q);
-$("h1").innerHTML = logo();
 $("#bot").innerHTML = bot;
-const block = (x, y, p = false) =>
-  $(".skyline").insertAdjacentHTML(
-    "beforeend",
-    '<i style="left:' +
-      x * 2.5 +
-      "%;bottom:calc(18px + " +
-      y * 2.5 +
-      "vw);" +
-      (p ? "background:var(--pink)" : "") +
-      '"></i>',
-  );
-[
-  2, 1, 3, 2, 1, 0, 2, 1, 1, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-  0, 0, 1, 0, 1, 0, 1, 2, 1, 3, 1, 0, 2, 3,
-].forEach((n, x) => {
-  for (let y = -1; y < n; y++) block(x, y);
-});
-[
-  [3, 4],
-  [8, 1, 1],
-  [9, 0, 1],
-  [6, 3, 1],
-  [33, 4],
-  [31, 2, 1],
-  [37, 2],
-  [36, 6, 1],
-  [1, 8],
-  [38, 9],
-  [7, 6],
-  [29, 1, 1],
-].forEach((v) => block(...v));
+$(".cast").innerHTML = team
+  .map((_, i) => "<span>" + person(i) + "</span>")
+  .join("");
 $(".people").innerHTML = team
   .map(
     ([name, job, , , description], i) =>
@@ -56,7 +37,7 @@ $("#mode").textContent = cloud
 $("#partners").innerHTML = [
   [
     "JavaScript",
-    "Runs the economy, draws the pixel characters and saves your progress in this browser.",
+    "Simulates payroll and revenue, animates the team and exports a launch page you can keep.",
     "Playable",
   ],
   [
@@ -85,6 +66,11 @@ $("#partners").innerHTML = [
     "Cloud",
   ],
   [
+    "Daytona",
+    "Checks the exported page in a disposable Python sandbox for mobile layout metadata, page structure and a contact link.",
+    "Cloud",
+  ],
+  [
     "Sentry",
     "Collects browser exceptions when a project DSN is supplied.",
     "Optional",
@@ -101,11 +87,60 @@ $("#partners").innerHTML = [
       "</small></div>",
   )
   .join("");
+let enabled = {};
+const badges = Array.from(document.querySelectorAll("#partners small"));
+function updateStack() {
+  badges[1].textContent =
+    enabled.preview === undefined
+      ? cloud
+        ? "Unverified"
+        : "Local only"
+      : "Connected";
+  badges.at(-1).textContent = import.meta.env.VITE_SENTRY_DSN
+    ? "DSN set"
+    : "Optional";
+  for (const [i, key] of [
+    "mastra",
+    "supermemory",
+    "firecrawl",
+    "assemblyai",
+    "daytona",
+  ].entries())
+    badges[i + 2].textContent =
+      enabled[key] && enabled.preview ? "Key set" : "Optional";
+  if (cloud)
+    $("#mode").textContent = enabled.preview
+      ? "Play without signing in. Enter a private preview code for connected features. “Key set” indicates configuration only."
+      : enabled.preview === false
+        ? "Convex is reachable. Private actions require a preview code on the server."
+        : "Play locally. The cloud connection is not verified yet.";
+}
+updateStack();
+capabilities()
+  .then((flags) => {
+    enabled = flags;
+    updateStack();
+  })
+  .catch(() => {});
 let s = initial(),
   selected = -1;
 try {
-  s = JSON.parse(localStorage.founder1) || s;
+  const prev = JSON.parse(localStorage.founder1);
+  if (validRun(prev)) s = prev;
 } catch {}
+function validRun(r) {
+  return (
+    !!r &&
+    Array.isArray(r.staff) &&
+    r.staff.length === 3 &&
+    Array.isArray(r.log) &&
+    [r.day, r.build, r.design, r.cash, r.users, ...r.staff].every(
+      Number.isFinite,
+    ) &&
+    typeof r.end === "string" &&
+    ["", "You made it!", "Bankrupt", "Target missed"].includes(r.end)
+  );
+}
 const office = $("#office"),
   panel = $("#panel");
 function open() {
@@ -137,7 +172,9 @@ function render() {
   $("#users").textContent = s.users + " / 20 clients";
   $("#next").disabled = !!s.end;
   $("#next").textContent = s.day === 7 ? "Finish →" : "End day →";
-  $("#status").textContent = cloud ? "Cloud edition" : "Local demo";
+  $("#status").textContent = ready() ? "Cloud enabled" : "Saved locally";
+  $("#history").hidden = false;
+  $("#next").disabled = !!s.end;
   $("#history").textContent = s.log.slice(0, 3).join("\n");
   const before = Array.from(document.querySelectorAll(".actor"), (el) => [
     el.dataset.i,
@@ -211,6 +248,8 @@ function render() {
     " · Sales " +
     fmt(100 * s.users) +
     "</p>";
+  const labButton =
+    '<button class="lab" data-do="lab">✳ Product studio ↗</button>';
   if (s.end) {
     panel.innerHTML =
       summary +
@@ -218,7 +257,8 @@ function render() {
       s.users +
       " customers · " +
       fmt(s.cash) +
-      ' left</p><button data-do="reset">Play again</button>';
+      ' left</p><button data-do="reset">Play again</button>' +
+      labButton;
     return;
   }
   if (selected < 0) {
@@ -249,6 +289,7 @@ function render() {
             "</span></button>",
         )
         .join("") +
+      labButton +
       (cloud ? '<button data-do="connect">Cloud access</button>' : "");
   } else {
     let [n, j, c, t, d] = team[selected];
@@ -272,8 +313,15 @@ function render() {
           ? "Launch first"
           : t) +
       '</button><button class="row" data-do="back">← Team</button>' +
-      (cloud
-        ? '<input id="brief" maxlength="400" placeholder="Ask for advice"><input id="url" type="url" placeholder="Reference URL (optional)"><button data-do="voice">Record 6 seconds</button><button data-do="ask">Ask ' +
+      (cloud && enabled.mastra && enabled.preview
+        ? '<input id="brief" maxlength="400" placeholder="Ask for advice">' +
+          (enabled.firecrawl
+            ? '<input id="url" type="url" placeholder="Reference URL (optional)">'
+            : "") +
+          (enabled.assemblyai
+            ? '<button data-do="voice">Record 6 seconds</button>'
+            : "") +
+          '<button data-do="ask">Ask ' +
           n +
           '</button><p id="reply" aria-live="polite"></p>'
         : "");
@@ -289,9 +337,18 @@ office.addEventListener("click", async (e) => {
     render();
     return;
   }
+  if (a === "lab") {
+    showLab();
+    return;
+  }
+  if (a === "disconnect") {
+    delete sessionStorage.code;
+    render();
+    return;
+  }
   if (a === "connect") {
     panel.innerHTML =
-      '<h3>Cloud access</h3><input type="password" id="code" placeholder="Private preview code"><button data-do="unlock">Connect & save current run</button><button data-do="restore">Restore last cloud save</button><button data-do="back">Cancel</button>';
+      '<h3>Cloud access</h3><button data-do="back" class="row">← Team</button><p>Private tests only. Saving syncs your current run and launch page to Convex. Restoring replaces this browser’s run.</p><input type="password" id="code" placeholder="Private preview code"><button data-do="unlock">Connect & save current run</button><button data-do="restore">Restore last cloud save</button><button data-do="disconnect">Disconnect</button>';
     return;
   }
   if (a === "restore") {
@@ -299,14 +356,18 @@ office.addEventListener("click", async (e) => {
     try {
       const data = await restore();
       if (!data) {
+        delete sessionStorage.code;
         b.textContent = "No save on this device";
         return;
       }
-      s = JSON.parse(data);
+      const recovered = JSON.parse(data);
+      if (!validRun(recovered)) throw Error("Invalid snapshot");
+      s = recovered;
       localStorage.founder1 = data;
       selected = -1;
       render();
     } catch {
+      delete sessionStorage.code;
       b.textContent = "Could not restore";
     }
     return;
@@ -318,6 +379,7 @@ office.addEventListener("click", async (e) => {
       render();
       $("#status").textContent = "Snapshot saved";
     } catch {
+      delete sessionStorage.code;
       b.textContent = "Check your code and retry";
     }
     return;
@@ -339,7 +401,7 @@ office.addEventListener("click", async (e) => {
         reply.textContent = await brief(
           selected,
           input.value,
-          $("#url").value,
+          $("#url")?.value || "",
           s,
         );
     } catch {
@@ -352,3 +414,119 @@ office.addEventListener("click", async (e) => {
   }
   act(a, a === "work" ? selected : i);
 });
+function showLab() {
+  const product = { ...template, ...s.product };
+  $("#history").hidden = true;
+  $("#next").disabled = true;
+  panel.innerHTML = `<small>PRODUCT STUDIO</small>
+ <h3>Your launch page</h3>
+ <button class="row" data-do="back">← Team</button>
+ <form id="product">
+ <label>Product name<input name="name" required maxlength="40"></label>
+ <label>Headline<textarea name="pitch" required maxlength="140"></textarea></label>
+ <label>Audience<input name="audience" maxlength="120" required></label>
+ <label>Contact email (optional)<input name="email" type="email" maxlength="100"></label>
+ <label>Palette<select name="theme"><option value="0">Lavender</option><option value="1">Lime</option><option value="2">Apricot</option></select></label>
+ <iframe title="Live product preview" sandbox=""></iframe>
+ <button type="submit">Save & return</button>
+ <button type="button" class="row" id="export">Download HTML ↓</button></form>
+ <div id="labtools"></div><p id="feedback" aria-live="polite"></p>`;
+  panel.parentElement.scrollTop = 0;
+  const f = $("#product"),
+    fb = $("#feedback"),
+    tools = $("#labtools");
+  for (const field of ["name", "pitch", "audience", "email", "theme"])
+    f.elements.namedItem(field).value = product[field];
+  const values = () => Object.fromEntries(new FormData(f));
+  const page = () => productPage(values());
+  const preview = () => {
+    $("#product iframe").srcdoc = page();
+    fb.textContent = "";
+  };
+  f.oninput = preview;
+  preview();
+  f.onsubmit = (e) => {
+    e.preventDefault();
+    s = { ...s, product: values() };
+    act("product");
+  };
+  $("#export").onclick = () => {
+    if (!f.reportValidity()) return;
+    const a = document.createElement("a");
+    a.download = "launch.html";
+    a.href = URL.createObjectURL(new Blob([page()], { type: "text/html" }));
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 3000);
+  };
+  if (!ready()) {
+    tools.textContent = cloud
+      ? "For AI and page checks, connect from the team menu."
+      : "Local edition · Preview and export work offline.";
+    return;
+  }
+  const tool = (label, pending, run) => {
+    const btn = document.createElement("button");
+    btn.textContent = label;
+    tools.append(btn);
+    btn.onclick = async () => {
+      if (!f.reportValidity()) return;
+      btn.disabled = true;
+      fb.textContent = pending;
+      try {
+        const msg = await run();
+        fb.textContent = msg;
+      } catch {
+        fb.textContent =
+          "Service unavailable. Check your preview code and partner configuration.";
+      } finally {
+        btn.disabled = false;
+      }
+    };
+  };
+  if (enabled.assemblyai)
+    tool("Dictate headline · 6s", "Listening…", async () => {
+      const field = f.elements.namedItem("pitch");
+      field.value = (await voice()).slice(0, 140);
+      preview();
+      return "Review your transcription before saving.";
+    });
+  if (enabled.mastra) {
+    if (enabled.firecrawl)
+      tools.insertAdjacentHTML(
+        "beforeend",
+        '<label>Optional public reference<input id="ref" type="url" placeholder="https://…"></label>',
+      );
+    tool("Draft a headline with Leo", "Drafting…", async () => {
+      const { name, pitch, audience } = values();
+      const text = await brief(
+        2,
+        JSON.stringify({ name, pitch, audience }),
+        $("#ref")?.value || "",
+        s,
+        true,
+      );
+      const btn = document.createElement("button");
+      btn.textContent = "Apply suggestion";
+      btn.onclick = () => {
+        f.elements.namedItem("pitch").value = text.slice(0, 140);
+        preview();
+        btn.remove();
+      };
+      tools.querySelector(".apply")?.remove();
+      btn.className = "apply";
+      tools.append(btn);
+      return text;
+    });
+  }
+  if (enabled.daytona)
+    tool("Check page in Daytona", "Running six HTML checks…", async () => {
+      const results = await audit(page());
+      return Object.entries(results)
+        .map(([k, v]) => (v ? "✓ " : "✗ ") + k)
+        .join("\n");
+    });
+  tools.insertAdjacentHTML(
+    "afterbegin",
+    "<p>Private tools send the relevant recording, brief, reference or HTML to the configured providers.</p>",
+  );
+}

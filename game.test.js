@@ -29,3 +29,46 @@ test("Convex restricts and restores saved runs", async () => {
     assert.equal(await t.query("studio:load", who), snapshot);
   }
 });
+import { productPage, template } from "./src/product.js";
+import { auditScript } from "./convex/checks.js";
+import { execFileSync } from "node:child_process";
+import { mkdtempSync, writeFileSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+test("export escapes player input and rejects unsafe email", () => {
+  const html = productPage({
+    ...template,
+    name: "<script>1</script>",
+    email: '" onclick="x',
+  });
+  assert(!html.includes("<script>"));
+  assert(!html.includes("mailto:"));
+  assert(html.includes("&lt;script&gt;"));
+});
+test("sandbox script checks a real export locally", () => {
+  const cwd = mkdtempSync(join(tmpdir(), "founder-"));
+  try {
+    for (const email of ["", "hello@example.org"]) {
+      writeFileSync(
+        join(cwd, "product.html"),
+        productPage({ ...template, email }),
+      );
+      const result = JSON.parse(
+        execFileSync("python3", ["-c", auditScript], { cwd }),
+      );
+      assert.equal(result["Contact link"], !!email);
+      assert.equal(Object.values(result).filter(Boolean).length, email ? 6 : 5);
+    }
+  } finally {
+    rmSync(cwd, { recursive: true });
+  }
+});
+test("capabilities reveal booleans only", async () => {
+  const t = convexTest(schema, {
+    "./_generated/api.js": () => ({}),
+    "./studio.js": () => import("./convex/studio.js"),
+  });
+  const keys = await t.query("studio:capabilities", {});
+  assert.equal(Object.keys(keys).length, 6);
+  assert(Object.values(keys).every((v) => typeof v === "boolean"));
+});

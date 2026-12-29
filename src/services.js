@@ -16,9 +16,10 @@ async function call(method, name, args) {
 }
 export const save = (s) =>
   call("mutation", "studio:save", { snapshot: JSON.stringify(s) });
-export const brief = (role, text, url, s) =>
+export const brief = (role, text, url, s, headline = false) =>
   call("action", "team:ask", {
     role,
+    headline,
     text,
     url,
     stats: [s.cash, s.day, s.users, s.build, s.design].join(", "),
@@ -44,3 +45,12 @@ export async function voice() {
   }
 }
 export const restore = () => call("query", "studio:load", {});
+export async function capabilities() {
+  if (!cloud) return {};
+  const { ConvexHttpClient } = await import("convex/browser");
+  return new ConvexHttpClient(import.meta.env.VITE_CONVEX_URL).query(
+    "studio:capabilities",
+    {},
+  );
+}
+export const audit = (html) => call("action", "checks:audit", { html });

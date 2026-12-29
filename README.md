@@ -17,8 +17,16 @@ Start a run, hire Alex and assign a feature. End the day and build another. Laun
 
 ## Submission checklist
 
-Test the partner actions with live keys and verify saves. Publish the project and demo only after review. Fill in the repo, deployment and app fields in hackathon.md. Check the current event submission instructions. No registration or submission is automated.
+Test the partner actions with live keys and verify saves. Publish the project and demo only after review. Fill in the repo, deployment and app fields in hackathon.md. Check the current event submission instructions. No registration or hackathon submission is automated.
 
 ## Assets
 
 Original generated office and cloud backgrounds, custom SVG logo and sprites. Fonts via Fontsource under their bundled licenses. No external game assets.
+
+## Product Studio and Vercel
+
+Open Product Studio from the team menu. Edit the example, preview it and download a static page. Save & return keeps the draft with this run. The exported page is a separate file and is never published automatically.
+
+The Vite build recognizes VITE_CONVEX_URL, NEXT_PUBLIC_CONVEX_URL or CONVEX_URL and a public client DSN in VITE_SENTRY_DSN, NEXT_PUBLIC_SENTRY_DSN, PUBLIC_SENTRY_DSN or SENTRY_DSN. Use npm run build on Vercel. When VERCEL_ENV is production and a dedicated CONVEX_DEPLOY_KEY exists, the build also deploys the Convex functions. Otherwise deploy functions separately. Never prefix private keys with VITE_.
+
+Only share PREVIEW_CODE with trusted testers. Product Studio can send the typed headline and audience to Mastra with optional Firecrawl and Supermemory context. Recordings use AssemblyAI. Add DAYTONA_API_KEY on Convex to run a structural HTML audit. The preview code grants access to paid actions. The audit uploads the current page including any contact address. The Python process checks metadata and markup without running user code. The key indicators are configuration checks, not service health checks. Use Python 3 for the local audit test. The browser does not need Python.

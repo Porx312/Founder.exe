@@ -27,3 +27,16 @@ export const load = query({
     return row?.snapshot ?? null;
   },
 });
+
+// Report availability only. No credentials or account metadata leave Convex.
+export const capabilities = query({
+  args: {},
+  handler: () => ({
+    preview: !!process.env.PREVIEW_CODE,
+    mastra: !!process.env.OPENAI_API_KEY,
+    firecrawl: !!process.env.FIRECRAWL_API_KEY,
+    supermemory: !!process.env.SUPERMEMORY_API_KEY,
+    assemblyai: !!process.env.ASSEMBLYAI_API_KEY,
+    daytona: !!process.env.DAYTONA_API_KEY,
+  }),
+});

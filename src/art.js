@@ -1,35 +1,3 @@
-const letters = {
-  F: [63, 63, 48, 62, 62, 48, 48, 48],
-  O: [30, 63, 51, 51, 51, 51, 63, 30],
-  U: [51, 51, 51, 51, 51, 51, 63, 30],
-  N: [51, 51, 59, 59, 55, 55, 51, 51],
-  D: [62, 63, 51, 51, 51, 51, 63, 62],
-  E: [63, 63, 48, 62, 62, 48, 63, 63],
-  R: [62, 63, 51, 63, 62, 54, 51, 51],
-  ".": [0, 0, 0, 0, 0, 0, 3, 3],
-  X: [51, 51, 51, 30, 30, 51, 51, 51],
-};
-export function logo() {
-  let x = 1,
-    d = "";
-  for (let c of "FOUNDER.EXE") {
-    letters[c].forEach((n, y) => {
-      for (let i = 0; i < 6; i++)
-        if ((n >> i) & 1)
-          d += "M" + (x + (c === "." ? 1 : 5) - i) + " " + (y + 1) + "h1v1h-1Z";
-    });
-    x += c === "." ? 3 : 7;
-  }
-  return (
-    '<svg viewBox="0 0 ' +
-    x +
-    ' 10" preserveAspectRatio="none"><path stroke="#fffaf5" stroke-width=".79" d="' +
-    d +
-    '"/><path fill="#161519" d="' +
-    d +
-    '"/></svg>'
-  );
-}
 export function sprite(rows, colors) {
   let data = "";
   rows.forEach((s, y) =>
