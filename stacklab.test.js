@@ -101,3 +101,86 @@ test("Daytona experiment script runs actual SQLite lookups locally", () => {
     rmSync(cwd, { recursive: true });
   }
 });
+import {
+  parseSource,
+  repoFiles,
+  documentation,
+  generate,
+} from "./src/lab/source.js";
+test("GitHub links normalize to repository or raw Markdown", () => {
+  assert.equal(
+    parseSource("github.com/Porx312/Founder.exe.git/").repo,
+    "Porx312/Founder.exe",
+  );
+  assert.equal(
+    parseSource("https://github.com/org/my-project/blob/main/README.md#api")
+      .url,
+    "https://raw.githubusercontent.com/org/my-project/main/README.md",
+  );
+  for (const url of [
+    "https://user:token@server.org",
+    "http://example.org",
+    "https://127.0.0.1/test",
+    "https://github.com/owner",
+    "https://example.org/docs?token=hidden",
+  ])
+    assert.throws(() => parseSource(url));
+});
+test("A README example never silently adds Redis to a manifest-based import", async (t) => {
+  mockFetch(t, async (url) => {
+    if (url.endsWith("/contents"))
+      return Response.json(
+        ["package.json", "readme.md", ".env"].map((name) => ({
+          name,
+          type: "file",
+        })),
+      );
+    if (url.endsWith("/package.json"))
+      return Response.json({
+        dependencies: { vite: "*", convex: "*" },
+        scripts: { build: "redis" },
+      });
+    assert.ok(url.endsWith("/readme.md"));
+    return new Response("Try the simulation with Redis.");
+  });
+  const files = await repoFiles("team/sample", new AbortController().signal);
+  assert.equal(files.length, 2);
+  const { graph, optional } = generate("test", files);
+  assert.deepEqual(
+    graph.nodes.map((n) => n.name),
+    ["Clients", "Web app", "Convex"],
+  );
+  assert.equal(optional.cache.name, "Redis");
+  assert.equal(
+    generate("test", files, null, true).graph.nodes[2].name,
+    "Redis",
+  );
+});
+test("Document extraction skips embedded scripts and creates a runnable graph", async (t) => {
+  mockFetch(
+    t,
+    async () =>
+      new Response(
+        "<script>Cloudflare</script><nav>Redis</nav><main>Our API uses FastAPI and MongoDB.</main>",
+      ),
+  );
+  const files = await documentation(
+    "https://docs.example.org",
+    new AbortController().signal,
+  );
+  const { graph } = generate("Docs", files);
+  assert.deepEqual(
+    graph.nodes.map((n) => n.name),
+    ["Clients", "FastAPI", "MongoDB"],
+  );
+  assert.equal(simulate(graph).ok, 500);
+  assert.throws(() =>
+    generate("empty", [{ name: "Documentation", text: "Welcome!" }]),
+  );
+});
+
+function mockFetch(t, handler) {
+  const previous = globalThis.fetch;
+  globalThis.fetch = t.mock.fn(handler);
+  t.after(() => (globalThis.fetch = previous));
+}

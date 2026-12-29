@@ -684,3 +684,107 @@ summary {
   top: auto;
   bottom: -8px;
 }
+#source {
+  background: #eeebff;
+  border-color: #e1dcff;
+  color: #4b39ce;
+}
+#sourceForm .examples {
+  display: flex;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+#sourceForm .examples button {
+  width: auto;
+  border: none;
+  padding: 0 2px;
+  color: var(--accent);
+  font-size: 13px;
+  margin: 0;
+}
+#sourceForm .check {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 0;
+}
+#sourceForm #useAI {
+  width: auto;
+  margin: 0;
+  accent-color: var(--accent);
+}
+#private,
+#progress,
+#review small {
+  font-size: 13px;
+  color: var(--sub);
+}
+#private label {
+  display: block;
+  color: var(--ink);
+  margin-top: 8px;
+}
+#progress {
+  color: #8b4e17;
+}
+#progress:not(:empty) {
+  padding: 10px 0;
+}
+.finding {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  padding: 9px 0;
+  border-bottom: 1px solid var(--line);
+  font-size: 13px;
+}
+.finding i {
+  display: flex;
+}
+.finding span {
+  margin-left: auto;
+  color: var(--sub);
+  text-align: right;
+  font-size: 12px;
+}
+@media (max-width: 1090px) {
+  #name {
+    max-width: 22vw;
+  }
+}
+@media (max-width: 760px) {
+  #project {
+    max-width: calc(100vw - 130px);
+  }
+  #name {
+    max-width: 100%;
+  }
+}
+@media (max-width: 670px) {
+  #source {
+    order: 7;
+    margin-left: auto;
+    padding: 3px 8px;
+  }
+  #project {
+    width: auto;
+  }
+  #sourceURL,
+  #pasted,
+  #secret {
+    font-size: 16px;
+  }
+}
+.readmeExtra {
+  display: flex;
+  align-items: center;
+  font-size: 13px;
+  margin: 12px 0;
+  gap: 8px;
+  color: var(--sub);
+}
+#content #includeDoc {
+  width: auto;
+  margin: 0;
+  accent-color: var(--accent);
+}

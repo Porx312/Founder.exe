@@ -1,4 +1,5 @@
 import "./style.css";
+import { importer } from "./import";
 import { art, icon } from "./art";
 import {
   kinds,
@@ -633,3 +634,14 @@ log(shared ? "Shared snapshot opened" : "Simulation started · " + g.title);
 setInterval(() => {
   if (running) tick(true);
 }, 1000);
+
+const importActions = { dialog, btn, replace, esc };
+$("#source").onclick = () => importer(importActions);
+if (
+  !location.hash &&
+  !localStorage.getItem(key) &&
+  !localStorage.getItem("stacklab.welcome")
+) {
+  localStorage.setItem("stacklab.welcome", "1");
+  importer(importActions, true);
+}

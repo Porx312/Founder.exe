@@ -52,3 +52,9 @@ Open [StackLab](https://founder-exe-one.vercel.app/stacklab.html) or visit /stac
 The graph accepts up to 32 nodes and 80 directed edges without cycles. Node capacity is a hard limit. Non-balancer nodes split evenly across all outgoing edges. Balancers skip offline children. Offline caches pass traffic downstream. Requests finish at stores or cache hits. Mean latency covers successful requests only. The model omits queues, timeouts, replication, retries and bandwidth. Pause freezes the timeline while allowing estimates for edits.
 
 Lab tools uses the same server configuration as the game. With a trusted preview code, ask Mastra and Gemini for advice or generate a validated topology from a prompt. AssemblyAI transcribes optional voice prompts. Firecrawl can supply a reference. Supermemory uses a separate StackLab tag. Convex rooms use explicit publish and pull with revision checks. Daytona runs a fixed Python SQLite experiment in isolation and shares the demo quota with AI calls. It does not benchmark the simulated services. Keep the code private and use only non-sensitive sample data.
+
+### Import a StackLab architecture
+
+Use Import URL for a public GitHub repository root, a Markdown file, or a public HTTPS documentation page. The browser reads supported manifests, Compose service names and images, and the README at the repository root on the default branch. It does not clone, install or run the project. README-only mentions are optional when there are manifest matches. Review the draft before opening it. Every route, capacity, role and traffic rate is a simulation assumption.
+
+If cross-origin access fails, use Paste docs or enable private AI refinement. That mode sends public excerpts to Gemini through Mastra, with Firecrawl for inaccessible documentation links. Import requests skip Supermemory. Avoid secrets, signed links and private URLs. Imported diagrams use the same local persistence, undo and snapshot features as manual diagrams.
