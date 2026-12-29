@@ -153,3 +153,79 @@ test("build forwards production environment to the actual subprocess", () => {
     rmSync(cwd, { recursive: true });
   }
 });
+
+test("team calls Gemini through Mastra, without a real key or external calls", async (t) => {
+  const db = convexTest(schema, {
+    "./_generated/api.js": () => ({}),
+    "./quota.js": () => import("./convex/quota.js"),
+    "./team.js": () => import("./convex/team.js"),
+    "./studio.js": () => import("./convex/studio.js"),
+  });
+  const who = { studio: crypto.randomUUID(), code: "test-only" };
+  process.env.PREVIEW_CODE = who.code;
+  process.env.GOOGLE_GENERATIVE_AI_API_KEY = "mock-only";
+  delete process.env.SUPERMEMORY_API_KEY;
+  assert.equal((await db.query("studio:capabilities", {})).mastra, true);
+  const original = globalThis.fetch;
+  t.after(() => {
+    globalThis.fetch = original;
+  });
+  const fetch = (globalThis.fetch = t.mock.fn(async (u, i) => {
+    const url = new URL(u);
+    assert.equal(url.hostname, "generativelanguage.googleapis.com");
+    assert.equal(
+      url.pathname,
+      "/v1beta/models/gemini-3.1-flash-lite:generateContent",
+    );
+    assert.equal(JSON.parse(i.body).generationConfig.maxOutputTokens, 256);
+    return Response.json({
+      candidates: [
+        {
+          index: 0,
+          finishReason: "STOP",
+          content: { role: "model", parts: [{ text: "Launch today" }] },
+        },
+      ],
+      usageMetadata: {
+        promptTokenCount: 2,
+        candidatesTokenCount: 1,
+        totalTokenCount: 3,
+      },
+    });
+  }));
+  for (const headline of [false, true]) {
+    const result = await db.action("team:ask", {
+      ...who,
+      role: 2,
+      text: "Help",
+      headline,
+      url: "",
+      stats: "10000,1,0,0,0",
+    });
+    assert.equal(result, "Launch today");
+  }
+  assert.equal(fetch.mock.callCount(), 2);
+});
+test("AI quota enforces global minute, daily studio and global daily caps", async (t) => {
+  let now = 86400000;
+  t.mock.method(Date, "now", () => now);
+  const db = convexTest(schema, {
+    "./_generated/api.js": () => ({}),
+    "./quota.js": () => import("./convex/quota.js"),
+  });
+  const use = (studio) => db.mutation("quota:reserve", { studio });
+  for (let i = 0; i < 4; i++) assert.equal(await use("a"), "ok");
+  assert.equal(await use("b"), "minute");
+  for (let i = 0; i < 6; i++) {
+    now += 60000;
+    assert.equal(await use("a"), "ok");
+  }
+  assert.equal(await use("a"), "day");
+  for (let i = 0; i < 10; i++) {
+    now += 60000;
+    assert.equal(await use("b"), "ok");
+  }
+  assert.equal(await use("c"), "day");
+  now += 86400000;
+  assert.equal(await use("a"), "ok");
+});

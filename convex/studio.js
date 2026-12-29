@@ -1,3 +1,4 @@
+import { geminiKey } from "./gemini.js";
 import { mutationGeneric as mutation } from "convex/server";
 import { v } from "convex/values";
 import { guard, identity } from "./access.js";
@@ -33,7 +34,7 @@ export const capabilities = query({
   args: {},
   handler: () => ({
     preview: !!process.env.PREVIEW_CODE,
-    mastra: !!process.env.OPENAI_API_KEY,
+    mastra: !!geminiKey(process.env),
     firecrawl: !!process.env.FIRECRAWL_API_KEY,
     supermemory: !!process.env.SUPERMEMORY_API_KEY,
     assemblyai: !!process.env.ASSEMBLYAI_API_KEY,

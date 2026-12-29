@@ -47,7 +47,7 @@ $("#partners").innerHTML = [
   ],
   [
     "Mastra",
-    "Gives each hire a role and turns a founder’s brief into a short recommendation.",
+    "Uses Gemini 3.1 Flash-Lite for team advice and launch headlines. The demo allows 10 requests per studio and 20 total per UTC day.",
     "Cloud",
   ],
   [
@@ -404,8 +404,9 @@ office.addEventListener("click", async (e) => {
           $("#url")?.value || "",
           s,
         );
-    } catch {
+    } catch (error) {
       reply.textContent =
+        (typeof error.data === "string" ? error.data : null) ||
         "Request failed. Check your code, permissions and cloud settings.";
     } finally {
       b.disabled = false;
@@ -475,8 +476,9 @@ function showLab() {
       try {
         const msg = await run();
         fb.textContent = msg;
-      } catch {
+      } catch (error) {
         fb.textContent =
+          (typeof error.data === "string" ? error.data : null) ||
           "Service unavailable. Check your preview code and partner configuration.";
       } finally {
         btn.disabled = false;

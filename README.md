@@ -11,7 +11,7 @@ Start a run, hire Alex and assign a feature. End the day and build another. Laun
 ## Optional connected edition for a private demo
 
 1. Run `npx convex dev` with a separate development project. Set VITE_CONVEX_URL in .env.local to the deployment URL if needed. Restart Vite after changing client settings.
-2. In the Convex dashboard set PREVIEW_CODE to a long random private code. Keep all service keys on the server. Use OPENAI_API_KEY for Mastra, SUPERMEMORY_API_KEY for persistent notes, FIRECRAWL_API_KEY for optional public HTTPS references, ASSEMBLYAI_API_KEY for voice input. For browser monitoring set VITE_SENTRY_DSN locally and rebuild.
+2. In the Convex dashboard set PREVIEW_CODE to a long random private code. Keep all service keys on the server. Use GOOGLE_GENERATIVE_AI_API_KEY for Mastra (Gemini 3.1 Flash-Lite), SUPERMEMORY_API_KEY for persistent notes, FIRECRAWL_API_KEY for optional public HTTPS references, ASSEMBLYAI_API_KEY for voice input. For browser monitoring set VITE_SENTRY_DSN locally and rebuild.
 3. In the office open Cloud access. Enter the private code and save or restore the current browser's snapshot. Click a hired character to ask for advice. Recording needs localhost or HTTPS and microphone permission. Voice sends six seconds to AssemblyAI. Submitting a brief sends text and game stats to the model. Optional references and notes use Firecrawl and Supermemory. Do not send sensitive information. Memory follows this browser and employee across runs. Reset does not erase provider data.
 4. The preview code is shared access for trusted testers only. Before a public cloud launch, add per-user authentication and authorization, quotas, consent, data deletion and server-validated gameplay. Browser state is authoritative for this prototype. Keep paid endpoints disabled for untrusted traffic. The demo has no real financial transactions, autonomous coding or multiplayer.
 
@@ -36,3 +36,5 @@ If Convex deployment fails, the build prints a warning and publishes a local-onl
 ### Vercel resource token 404
 
 In Production the build prefers a dedicated production deployment key. If the Vercel integration manages CONVEX_DEPLOY_KEY, set FOUNDER_CONVEX_DEPLOY_KEY in the Vercel project's Production environment with the deployment key generated for this project's Convex production deployment. Never put that key into any public Vite variable. Without a production key the CLI uses the integration's OIDC exchange. A 404 there means Vercel did not issue a resource token. Check the linked resource on this Vercel project or use the dedicated key and redeploy.
+
+AI requests require PREVIEW_CODE. Use an unbilled Gemini project with free-tier access. The shared demo caps attempts at 4 per UTC minute, 20 per UTC day and 10 per browser studio per UTC day. These limits are independent of provider billing and quotas. Voice, research, memory and sandbox services have separate usage policies. No fallback to another model provider.
