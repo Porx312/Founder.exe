@@ -1,0 +1,331 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>
+      StackLab — Simulate infrastructure failures | Convex Build Break
+    </title>
+    <meta
+      name="description"
+      content="Take Redis offline, trace the bottleneck and recover a simulated leaderboard. Explore the StackLab architecture playground built for Convex Build Break."
+    />
+    <meta name="theme-color" content="#f8f9ff" />
+  </head>
+  <body>
+    <header class="wrap">
+      <a href="#demo" class="brand"
+        ><svg viewBox="0 0 36 36" width="36" aria-hidden="true">
+          <path fill="#3529c1" d="M1 24l17-9 17 9-17 10z" />
+          <path
+            fill="#9888ff"
+            stroke="white"
+            stroke-width="2"
+            d="M1 17l17-9 17 9-17 10z"
+          />
+          <path
+            fill="#5745ff"
+            stroke="white"
+            stroke-width="2"
+            d="M1 10l17-9 17 9-17 10z"
+          /></svg
+        >StackLab</a
+      >
+      <nav>
+        <a href="#demo">Live demo</a><a href="#workflow">How it works</a
+        ><a href="#stack">Tech stack</a>
+      </nav>
+      <a
+        class="repo"
+        href="https://github.com/Porx312/Founder.exe/tree/main/src/lab"
+        >Source code ↗</a
+      >
+      <a class="cta dark launch" href="./stacklab.html"
+        >Open lab <span>↗</span></a
+      >
+    </header>
+    <main>
+      <section id="demo">
+        <div class="wrap">
+          <div class="hero">
+            <div class="pitch">
+              <div class="tag"><i></i> CONVEX BUILD BREAK <em>/</em> 2026</div>
+              <h1>See your stack<br /><span>under pressure.</span></h1>
+              <p>
+                Turn a GitHub repo into an interactive architecture diagram.
+                Simulate traffic, take services offline and see where requests
+                fail.
+              </p>
+              <div class="actions">
+                <a class="cta primary launch" href="./stacklab.html"
+                  >Open playground <span>↗</span></a
+                ><a class="cta second" href="./stacklab.html?import=1"
+                  >Import a repo <span>+</span></a
+                >
+              </div>
+            </div>
+            <div class="stage">
+              <svg
+                id="map"
+                viewBox="0 0 700 441"
+                role="img"
+                aria-label="Clients connect through a load balancer to two APIs, then Redis and PostgreSQL."
+              >
+                <defs>
+                  <pattern
+                    id="grid"
+                    width="72"
+                    height="40"
+                    patternUnits="userSpaceOnUse"
+                  >
+                    <path
+                      d="M0 0L72 40M72 0L0 40"
+                      stroke="#d7dafa"
+                      stroke-width="1"
+                      fill="none"
+                    />
+                  </pattern>
+                  <radialGradient id="fade">
+                    <stop offset=".46" stop-color="white" />
+                    <stop offset="1" stop-color="black" />
+                  </radialGradient>
+                  <mask id="cut">
+                    <rect width="700" height="441" fill="url(#fade)" />
+                  </mask>
+                </defs>
+                <rect
+                  width="700"
+                  height="441"
+                  fill="url(#grid)"
+                  mask="url(#cut)"
+                />
+                <g id="links"></g>
+                <g id="services"></g>
+              </svg>
+            </div>
+          </div>
+          <div class="console">
+            <div class="case">
+              <div class="tag"><i></i><span id="health">HEALTHY</span></div>
+              <h2>ProjectD leaderboard</h2>
+              <p>Simulated traffic · 1,800 reads/s</p>
+            </div>
+            <div class="stats" aria-live="polite">
+              <div>
+                Database load<strong id="load">540</strong
+                ><small id="capacity">of 700 req/s</small>
+              </div>
+              <div>
+                Throughput<strong id="ok">1,800</strong
+                ><small>req/s served</small>
+              </div>
+              <div>
+                Error rate<strong id="errors">0.0%</strong
+                ><small id="loss">0 failed/s</small>
+              </div>
+            </div>
+            <div class="controls">
+              <button id="action" class="cta primary">Stop Redis</button
+              ><button
+                id="reset"
+                title="Reset demo"
+                aria-label="Reset demo"
+              ></button>
+            </div>
+            <div class="explain">
+              <b id="step">01 / 03</b
+              ><span id="explanation" role="status"
+                >Redis handles 70% of reads. Stop it to see if PostgreSQL can
+                handle the full load.</span
+              >
+            </div>
+          </div>
+        </div>
+      </section>
+      <section class="wrap section" id="workflow">
+        <div class="tag">01 &nbsp; / &nbsp; HOW IT WORKS</div>
+        <h2>From source to simulation.</h2>
+        <div class="steps">
+          <article>
+            <div class="example files">
+              <span>package.json <b>✓</b></span
+              ><span>compose.yaml <b>✓</b></span
+              ><span>README.md <b>✓</b></span>
+            </div>
+            <h3>01 &nbsp; Bring your own stack</h3>
+            <p>
+              Paste a public GitHub repo or documentation link. StackLab checks
+              project files for technology names and shows where it found each
+              match.
+            </p>
+          </article>
+          <article>
+            <div class="example flow" id="flow"></div>
+            <h3>02 &nbsp; Review the model</h3>
+            <p>
+              Check inferred connections, adjust capacity and set cache hit
+              rates. Drag components onto the canvas or change a route to test a
+              different design.
+            </p>
+          </article>
+          <article>
+            <div class="example trace">
+              <svg viewBox="0 0 250 76" aria-hidden="true">
+                <path stroke="#dce1f9" d="M0 12H250M0 38H250M0 64H250" />
+                <path
+                  stroke="#ed6157"
+                  fill="none"
+                  stroke-width="3"
+                  d="M1 64H78V17H165V64H249"
+                />
+                <path
+                  stroke="#6951ee"
+                  fill="none"
+                  stroke-width="3"
+                  d="M1 12H78V49H165V12H249"
+                />
+                <path
+                  stroke="#4b5488"
+                  stroke-dasharray="2 4"
+                  d="M78 0V76M165 0V76"
+                />
+              </svg>
+            </div>
+            <h3>03 &nbsp; Reproduce the incident</h3>
+            <p>
+              Pause the timeline, inspect failed reads and try a fix. Share a
+              snapshot so another developer can open the same scenario in their
+              browser.
+            </p>
+          </article>
+        </div>
+      </section>
+      <section id="stack">
+        <div class="wrap section">
+          <div class="overview">
+            <div class="tag">
+              02 &nbsp; / &nbsp; BUILT FOR CONVEX BUILD BREAK
+            </div>
+            <h2>Inside StackLab.</h2>
+            <p>
+              The public playground runs in your browser. Convex powers shared
+              rooms and coordinates the optional services behind
+              <b>Lab tools</b>.
+            </p>
+            <p class="access">
+              The demo, diagram editor and local import work without an account.
+              Connected tools require a private preview code.
+            </p>
+            <a
+              class="cta light"
+              href="https://github.com/Porx312/Founder.exe/tree/main/convex"
+              >Explore backend ↗</a
+            >
+          </div>
+          <div id="partners">
+            <details open>
+              <summary>Convex <small>Live rooms</small></summary>
+              <p>
+                Publish a layout to a room. Other viewers get a live revision
+                notice and can load the changes. A mutation rejects stale
+                updates. Server actions keep provider keys off the client.
+              </p>
+              <a
+                href="https://github.com/Porx312/Founder.exe/blob/main/convex/studio.js"
+                >View room code ↗</a
+              >
+            </details>
+            <details>
+              <summary>
+                Mastra + Gemini <small>Architecture review</small>
+              </summary>
+              <p>
+                Ask about the bottleneck in a specific diagram or generate a
+                layout from a prompt. StackLab validates the suggested nodes and
+                connections before opening the draft.
+              </p>
+              <a
+                href="https://github.com/Porx312/Founder.exe/blob/main/convex/team.js"
+                >View agent code ↗</a
+              >
+            </details>
+            <details>
+              <summary>Firecrawl <small>Documentation</small></summary>
+              <p>
+                When a public documentation page blocks direct browser reads, AI
+                import can fetch its main text through Firecrawl. Users can also
+                paste notes locally.
+              </p>
+            </details>
+            <details>
+              <summary>Daytona <small>Isolated experiment</small></summary>
+              <p>
+                A disposable Python sandbox compares SQLite reads with and
+                without simulated cache hits. This separate experiment measures
+                query counts and timing for that sandbox only.
+              </p>
+              <a
+                href="https://github.com/Porx312/Founder.exe/blob/main/convex/checks.js"
+                >View experiment ↗</a
+              >
+            </details>
+            <details>
+              <summary>AssemblyAI <small>Voice prompts</small></summary>
+              <p>
+                Record a six-second question. Review the transcript and edit it
+                before asking the architect.
+              </p>
+            </details>
+            <details>
+              <summary>Supermemory <small>Conversation history</small></summary>
+              <p>
+                The architect can retrieve previous questions and save replies
+                for the current browser. URL imports skip this memory step.
+              </p>
+            </details>
+            <details>
+              <summary>Sentry <small>Browser monitoring</small></summary>
+              <p>
+                The browser SDK captures application exceptions when configured.
+                The simulated failures shown in the lab stay inside the model.
+              </p>
+            </details>
+          </div>
+        </div>
+      </section>
+      <section class="wrap section notes">
+        <div>
+          <div class="tag">03 &nbsp; / &nbsp; MODEL ASSUMPTIONS</div>
+          <h2>What the numbers mean.</h2>
+        </div>
+        <div>
+          <p>
+            StackLab models a steady stream of reads. Each service has a
+            capacity limit. Balancers skip offline targets, caches pass traffic
+            downstream on failure, and excess requests fail immediately.
+          </p>
+          <p>
+            Traffic and latency are estimates. The model omits queues, retries
+            and network variability. The public demo sends no load to your
+            infrastructure.
+          </p>
+          <a
+            href="https://github.com/Porx312/Founder.exe/blob/main/src/lab/model.js"
+            >Read the simulation model ↗</a
+          >
+          <a
+            href="https://github.com/Porx312/Founder.exe/blob/main/stacklab.test.js"
+            >View tests ↗</a
+          >
+        </div>
+      </section>
+    </main>
+    <footer class="wrap">
+      <b>StackLab</b
+      ><span
+        >Built by <a href="https://github.com/Porx312">José Blanco ↗</a></span
+      ><a href="#demo">Back to demo ↑</a>
+    </footer>
+    <script type="module" src="/src/lab/judges.js"></script>
+  </body>
+</html>

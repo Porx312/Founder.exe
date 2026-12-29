@@ -23,7 +23,7 @@ export default defineConfig(({ mode }) => {
       rollupOptions: {
         input: process.env.FOUNDER_SINGLE
           ? ["index.html"]
-          : ["index.html", "stacklab.html"],
+          : ["index.html", "stacklab.html", "judges.html"],
       },
       assetsInlineLimit: 10000000,
     },

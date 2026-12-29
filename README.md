@@ -43,6 +43,8 @@ AI requests require PREVIEW_CODE. Use an unbilled Gemini project with free-tier 
 
 ## StackLab
 
+[Interactive judge walkthrough](https://founder-exe-one.vercel.app/judges.html) · Stop Redis, scale PostgreSQL and open the resulting layout in the editor. No account or preview code is required.
+
 Open [StackLab](https://founder-exe-one.vercel.app/stacklab.html) or visit /stacklab.html in the Vite dev server. The original game stays on the root route. StackLab is a local read-traffic model with optional private connected tools. ProjectD is an illustrative scenario, with synthetic metrics and no access to production systems.
 
 1. Choose ProjectD, then Inject fault → Stop Redis. Database demand goes from 540 to 1,800 requests/sec. 1,100 requests/sec fail.

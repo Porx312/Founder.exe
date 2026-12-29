@@ -51,3 +51,7 @@ Added a separate infrastructure playground at /stacklab.html. The public simulat
 ### StackLab URL import · 2026-12-29
 
 Added GitHub root detection, documentation text import, a review screen and optional AI layout generation. Verified a public repository import in Chromium. Gemini and Firecrawl import calls require private access and were not exercised against live providers.
+
+### StackLab judge walkthrough · 2026-12-29
+
+[Open the interactive demo](https://founder-exe-one.vercel.app/judges.html). The Redis outage and recovery use the same local simulation model as the full editor. The walkthrough separates the public demo from private partner integrations and links to the implementation and tests.

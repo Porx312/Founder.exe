@@ -637,7 +637,8 @@ setInterval(() => {
 
 const importActions = { dialog, btn, replace, esc };
 $("#source").onclick = () => importer(importActions);
-if (
+if (new URLSearchParams(location.search).has("import")) importer(importActions);
+else if (
   !location.hash &&
   !localStorage.getItem(key) &&
   !localStorage.getItem("stacklab.welcome")
