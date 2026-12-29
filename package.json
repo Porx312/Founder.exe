@@ -6,7 +6,9 @@
   "scripts": {
     "test": "node --test",
     "dev": "vite",
-    "build": "node build.js"
+    "build": "node build.js",
+    "build:web": "vite build",
+    "deploy:convex": "convex deploy"
   },
   "keywords": [],
   "author": "",

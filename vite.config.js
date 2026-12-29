@@ -21,7 +21,7 @@ export default defineConfig(({ mode }) => {
     base: "./",
     build: { assetsInlineLimit: 10000000 },
     define: {
-      "import.meta.env.VITE_CONVEX_URL": JSON.stringify(convex || ""),
+      "import.meta.env.VITE_CONVEX_URL": JSON.stringify(process.env.FOUNDER_OFFLINE ? "" : convex || ""),
       "import.meta.env.VITE_SENTRY_DSN": JSON.stringify(sentry || ""),
     },
   };
