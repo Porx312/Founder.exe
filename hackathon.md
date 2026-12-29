@@ -13,7 +13,7 @@
 - **Auth:** none
 - **AI models:** google/gemini-3.1-flash-lite, universal-2 (optional)
 - **Started:** 2026-12-28T23:51:00Z
-- **Last updated:** 2026-12-29T01:00:00Z
+- **Last updated:** 2026-12-29T01:02:01Z
 
 ## Partner evidence
 
@@ -26,6 +26,10 @@
 - **Sentry:** Conditional browser SDK initialization in src/services.js.
 
 ## Build log
+
+### 2026-12-29
+
+Animated the office and daily standup. Added contextual team dialogue, an investor visit and a support desk upgrade. Motion follows device accessibility preferences.
 
 ### 2026-12-29
 

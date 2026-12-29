@@ -1,4 +1,5 @@
 import "./style.css";
+import { scene, pauseScene } from "./scene";
 import { bot, person } from "./art";
 import {
   team,
@@ -11,6 +12,9 @@ import {
   forecast,
   score,
   eventFor,
+  visiting,
+  canExpand,
+  supportPrice,
 } from "./game";
 import { template, productPage } from "./product";
 import {
@@ -191,6 +195,7 @@ $("#next").onclick = () => {
 };
 let saving = Promise.resolve();
 
+office.addEventListener("close", pauseScene);
 function act(a, i) {
   if (a === "reset") s = initial();
   else s = move(s, a, i);
@@ -198,7 +203,7 @@ function act(a, i) {
   try {
     localStorage.founder1 = JSON.stringify(s);
   } catch {}
-  render();
+  render(a);
   if (ready()) {
     const snapshot = s;
     saving = saving
@@ -207,7 +212,7 @@ function act(a, i) {
   }
 }
 const fmt = (n) => "$" + n.toLocaleString("en-US");
-function render() {
+function render(action) {
   $("#day").textContent = s.day;
   office.scrollTop = 0;
   $("#money").textContent = fmt(s.cash);
@@ -218,60 +223,7 @@ function render() {
   $("#history").hidden = false;
   $("#next").disabled = !!s.end;
   $("#history").textContent = s.log.slice(1, 4).join("\n");
-  const before = Array.from(document.querySelectorAll(".actor"), (el) => [
-    el.dataset.i,
-    el.style.left,
-    el.style.top,
-  ]);
-  $("#sprites").innerHTML = s.staff
-    .map((v, i) => {
-      if (!v) return "";
-      const [x, y] =
-        v === s.day
-          ? [
-              [30, 69],
-              [46, 53],
-              [68, 72],
-            ][i]
-          : [
-              [40, 72],
-              [51, 62],
-              [59, 73],
-            ][i];
-      return (
-        '<button class="actor" style="left:' +
-        x +
-        "%;top:" +
-        y +
-        '%" data-do="select" data-i="' +
-        i +
-        '"><span>' +
-        team[i][0] +
-        (v === s.day ? " ✓" : "") +
-        "</span>" +
-        person(i) +
-        "</button>"
-      );
-    })
-    .join("");
-  for (const el of document.querySelectorAll(".actor")) {
-    const [, left, top] = before.find((p) => p[0] === el.dataset.i) || [
-      "",
-      "83%",
-      "59%",
-    ];
-    if (
-      left !== el.style.left &&
-      !matchMedia("(prefers-reduced-motion: reduce)").matches
-    )
-      el.animate(
-        [
-          { left, top },
-          { left: el.style.left, top: el.style.top },
-        ],
-        { duration: 760, easing: "steps(14)" },
-      );
-  }
+  scene(s, action);
   const f = forecast(s),
     gain = (n) => (n >= 0 ? "+" : "−") + fmt(Math.abs(n));
   const event = eventFor(s);
@@ -294,7 +246,7 @@ function render() {
       '"></i>',
   ).join("");
   $("#studioName").textContent = String(
-    s.product?.name || "First office",
+    s.product?.name || (s.support ? "Studio + Support" : "First office"),
   ).slice(0, 40);
   $("#notice").textContent = s.log[0];
   $("#desks").innerHTML = s.end
@@ -308,12 +260,12 @@ function render() {
         .join("");
   $("#forecast").innerHTML = s.end
     ? "Final score <b>" + score(s) + " pts</b>"
-    : `<span>Sales <b>${fmt(f.sales)}</b></span><span>Costs <b>${fmt(f.cost)}</b></span><span>Tonight <b class="${f.net < 0 ? "minus" : "plus"}">${gain(f.net)}</b></span>`;
+    : `<span>${s.funding === "accepted" ? "Sales (75%)" : "Sales"} <b>${fmt(f.sales)}</b></span><span>Costs <b>${fmt(f.cost)}</b></span><span>Tonight <b class="${f.net < 0 ? "minus" : "plus"}">${gain(f.net)}</b></span>`;
   $("#forecast").title = "Sales after lost clients, less payroll and $250 rent";
   const summary = `<small>DAY ${s.day} / 7 &nbsp; · &nbsp; ${s.sent ? "LIVE" : "PROTOTYPE"}</small><h3>${title}</h3>
   <progress aria-label="Goal progress" max="${s.sent ? 20 : 2}" value="${s.sent ? s.users : s.build}"></progress>
   <div class="metrics"><span>${s.build} features</span><span>${s.design} design</span><span>${s.sent ? s.users + " clients" : s.waiting + " waiting"}</span><span class="${s.bugs ? "minus" : ""}">${s.bugs} bugs</span></div>
-  ${s.bugs && !s.end ? '<p class="risk">Each bug costs one client per day. ' + f.lost + " at risk tonight.</p>" : ""}`;
+  ${s.bugs && !s.end ? '<p class="risk">' + (s.support ? "Support covers 2 bugs. " : "Each bug costs one client per day. ") + " " + f.lost + " at risk tonight.</p>" : ""}`;
   const labButton =
     '<button class="lab" data-do="lab">✳ Product studio ↗</button>';
   const back = '<button class="row" data-do="back">← Team</button>';
@@ -354,6 +306,9 @@ function render() {
       (canLaunch
         ? '<button class="lab" data-do="launch">Launch product ↗</button>'
         : "") +
+      (visiting(s)
+        ? '<button class="row visit" data-do="pitch">◆ Investor visiting · $3,000 →</button>'
+        : "") +
       opportunity +
       team
         .map(
@@ -363,6 +318,11 @@ function render() {
         .join("") +
       (idle
         ? `<button data-do="delegate">Delegate ${idle} task${idle === 1 ? "" : "s"} ▶</button>`
+        : "") +
+      (s.sent
+        ? s.support
+          ? '<p class="hint">Support desk · protects 2 clients nightly</p>'
+          : `<button class="row" data-do="expand" ${canExpand(s) ? "" : "disabled"}>Add support desk · ${fmt(supportPrice)}<em>${s.users < 10 ? "Unlock at 10 clients" : "Protect up to 2 clients every night"}</em></button>`
         : "") +
       labButton +
       (cloud
@@ -410,7 +370,17 @@ office.addEventListener("click", async (e) => {
     render();
     return;
   }
+  if (a === "pitch" && visiting(s)) {
+    office.scrollTop = 0;
+    scene(s, "pitch");
+    panel.innerHTML =
+      '<small>DAY 3 ONLY · INVESTOR</small><h3>Meet Sam</h3><p>“I can cover two days of full payroll and rent. In return, I want 25% of your sales through day seven.”</p><p>Get $3,000 now. Keep $75 per client each night instead of $100, starting tonight. At 24 paying clients every night for five nights, Sam gets exactly $3,000 back.</p><button data-do="accept">Accept $3,000</button><button class="row" data-do="decline">Stay independent</button><button class="row" data-do="back">Decide later today</button>';
+    panel.parentElement.scrollTop = 0;
+    return;
+  }
   if (a === "delegate") {
+    office.scrollTop = 0;
+    scene(s, "meeting");
     let plan = s,
       rows = "";
     for (let j = 0; j < 3; j++) {

@@ -22,6 +22,8 @@ export const team = [
   ],
 ];
 const extras = () => ({
+  funding: "",
+  support: false,
   bugs: 0,
   waiting: 0,
   seed: Math.floor(Math.random() * 6),
@@ -45,15 +47,21 @@ export function upgrade(old) {
   const s = { ...extras(), ...old };
   for (const k of ["bugs", "waiting", "seed", "picked", "launched"])
     if (!Number.isSafeInteger(s[k]) || s[k] < 0) s[k] = 0;
+  if (!["accepted", "declined"].includes(s.funding)) s.funding = "";
+  s.support = s.support === true;
   if (!Array.isArray(s.tasks) || s.tasks.length !== 3) s.tasks = ["", "", ""];
   return s;
 }
 export const payroll = (s) =>
   team.reduce((v, t, i) => v + (s.staff[i] ? t[2] : 0), 0);
 export const free = (s, i) => !!s.staff[i] && s.staff[i] !== s.day && !s.end;
+export const visiting = (s) => !s.end && s.day === 3 && !s.funding;
+export const supportPrice = 1400;
+export const canExpand = (s) =>
+  !s.end && s.sent && !s.support && s.users >= 10 && s.cash > supportPrice;
 export const forecast = (s) => {
-  const lost = Math.min(s.users, s.bugs);
-  const sales = (s.users - lost) * 100;
+  const lost = Math.min(s.users, Math.max(0, s.bugs - (s.support ? 2 : 0)));
+  const sales = (s.users - lost) * (s.funding === "accepted" ? 75 : 100);
   const cost = 250 + payroll(s);
   return { lost, sales, cost, net: sales - cost };
 };
@@ -219,6 +227,21 @@ export function move(state, action, i) {
   if (action === "hire" && s.staff[i] === 0) {
     s.staff[i] = -1;
     return record(s, team[i][0] + " joined the team.");
+  }
+  if (visiting(s) && (action === "accept" || action === "decline")) {
+    s.funding = action === "accept" ? "accepted" : "declined";
+    if (action === "accept") s.cash += 3000;
+    return record(
+      s,
+      action === "accept"
+        ? "Funded · +$3,000 · keep 75% of sales"
+        : "Independent · keep 100% of sales",
+    );
+  }
+  if (action === "expand" && canExpand(s)) {
+    s.cash -= supportPrice;
+    s.support = true;
+    return record(s, "Support desk open · up to 2 clients saved each night");
   }
   if (action === "choice") {
     const opt = eventFor(s)?.options[i];

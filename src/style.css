@@ -507,6 +507,7 @@ dialog[open] {
   min-height: 0;
 }
 .scene {
+  isolation: isolate;
   position: relative;
   width: min(100%, 100vh);
   margin: auto;
@@ -974,4 +975,176 @@ aside p {
   .floor {
     align-self: start;
   }
+}
+
+#sprites {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+#sprites .actor {
+  pointer-events: auto;
+  transition: none;
+  isolation: isolate;
+}
+.actor i {
+  display: block;
+}
+.actor.west i {
+  transform: scaleX(-1);
+}
+.actor::before {
+  content: "";
+  position: absolute;
+  bottom: -3%;
+  left: 10%;
+  width: 80%;
+  height: 13%;
+  border-radius: 50%;
+  background: #4b274758;
+  z-index: -1;
+}
+.actor span {
+  pointer-events: none;
+}
+.actor.guest span {
+  background: var(--lime);
+}
+.actor.working span {
+  background: #d7fff1;
+}
+.actor svg {
+  animation-delay: var(--phase);
+}
+.actor .eyes {
+  transform-origin: 50% 34%;
+  animation: blink 4s steps(1) var(--phase) infinite;
+}
+@keyframes blink {
+  95% {
+    transform: scaleY(0.28);
+  }
+  99% {
+    transform: none;
+  }
+}
+.walking svg {
+  animation: hop 0.32s steps(2) infinite;
+}
+@keyframes hop {
+  50% {
+    transform: translateY(-5%);
+  }
+}
+.walking .footL,
+.walking .armR,
+.walking .footR,
+.walking .armL {
+  animation: stride 0.32s steps(2) infinite;
+}
+.walking .footR,
+.walking .armL {
+  animation-delay: -0.16s;
+}
+@keyframes stride {
+  0%,
+  100% {
+    transform: translate(-5%, 0);
+  }
+  50% {
+    transform: translate(6%, -6%);
+  }
+}
+.working:not(.walking) .armL,
+.working:not(.walking) .armR {
+  animation: type 0.46s steps(2) infinite;
+}
+.working:not(.walking) .armR {
+  animation-delay: -0.23s;
+}
+@keyframes type {
+  0%,
+  100% {
+    transform: translateY(-6%);
+  }
+  50% {
+    transform: translateY(-14%);
+  }
+}
+.actor:has(.speech) {
+  z-index: 110 !important;
+}
+.actor .speech {
+  position: absolute;
+  pointer-events: none;
+  bottom: calc(105% + 28px);
+  left: 50%;
+  transform: translateX(-50%);
+  background: #fffaf0;
+  color: #181627;
+  border: 2px solid #181627;
+  box-shadow: 3px 3px #181627;
+  padding: 6px 9px;
+  width: max-content;
+  max-width: 135px;
+  font: 700 clamp(10px, 1vw, 13px)/1.35 "Space Mono";
+  animation: appear 0.24s steps(4);
+}
+.speech:after {
+  content: "";
+  position: absolute;
+  top: 100%;
+  left: 48%;
+  border: 6px solid transparent;
+  border-top-color: #181627;
+}
+.guest .speech {
+  left: 10%;
+}
+@keyframes appear {
+  from {
+    opacity: 0;
+    translate: 0 6px;
+  }
+}
+.pod {
+  position: absolute;
+  width: 20%;
+  top: 69%;
+  left: 46%;
+  animation: appear 0.42s steps(6);
+  z-index: 76;
+}
+.confetti {
+  position: absolute;
+  top: 18%;
+  width: 1%;
+  height: 2%;
+  z-index: 120;
+}
+#panel .visit {
+  background: var(--lime);
+  color: var(--ink);
+  font-weight: bold;
+}
+#desks button {
+  z-index: 2;
+}
+@media (max-width: 740px) {
+  .actor .speech {
+    max-width: 95px;
+    bottom: calc(105% + 21px);
+  }
+}
+.actor[data-i="0"] .speech {
+  translate: -24% 0;
+}
+.actor[data-i="0"] .speech:after {
+  left: 68%;
+}
+.actor[data-i="2"] .speech {
+  translate: 24% 0;
+}
+.actor[data-i="2"] .speech:after {
+  left: 21%;
 }

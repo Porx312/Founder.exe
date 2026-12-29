@@ -8,6 +8,8 @@ Use Node 22.12+ or 24. Run `npm ci`, then `npm run dev`. Use `npm test` for game
 
 Hire Alex and build two features to launch. Choose tasks at each desk or preview the team’s suggestions with **Delegate** and approve them with **Run this plan**. Suggestions use local rules and consume no AI credits. Mia can improve conversion or earn cash. Leo can collect signups ahead of launch and sell afterwards. Check your inbox on days 2, 4 and 6. Each unresolved bug costs one customer before daily revenue is collected. Finish day seven with at least 20 clients and positive cash. Exit preserves local progress. Restart clears the current game after confirmation.
 
+On day three, click Sam to consider a $3,000 advance for 25% of remaining sales. At 10 clients, spend $1,400 on a support desk to prevent up to two losses each night. Team conversations use local game state. Enable reduced motion on your device for a static office.
+
 ## Optional connected edition for a private demo
 
 1. Run `npx convex dev` with a separate development project. Set VITE_CONVEX_URL in .env.local to the deployment URL if needed. Restart Vite after changing client settings.

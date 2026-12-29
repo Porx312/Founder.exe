@@ -31,6 +31,8 @@ export const brief = (role, text, url, s, headline = false) =>
       s.bugs,
       s.waiting,
       Number(s.sent),
+      Number(s.support),
+      Number(s.funding === "accepted"),
     ].join(", "),
   });
 export async function voice() {

@@ -289,3 +289,32 @@ test("all six offer rotations support a full week of delegated tasks", () => {
     assert.equal(s.end, "You made it!");
   }
 });
+test("investor arrives on day three and only collects on sales", () => {
+  const s = { ...initial(), day: 3, sent: true, users: 12, bugs: 2 };
+  const early = initial();
+  assert.deepEqual(move(early, "accept"), early);
+  const funded = move(s, "accept");
+  assert.equal(funded.cash, s.cash + 3000);
+  assert.equal(forecast(funded).sales, 750);
+  assert.deepEqual(move(funded, "accept"), funded);
+  const declined = move(s, "decline");
+  assert.equal(forecast(declined).sales, 1000);
+  assert.deepEqual(move(declined, "accept"), declined);
+  const late = move(s, "next");
+  assert.deepEqual(move(late, "accept"), late);
+});
+test("support desk requires 10 clients and caps protection at two", () => {
+  const s = { ...initial(), sent: true, users: 10, bugs: 3 };
+  for (const blocked of [
+    { ...s, users: 9 },
+    { ...s, cash: 1400 },
+    { ...s, sent: false },
+  ])
+    assert.deepEqual(move(blocked, "expand"), blocked);
+  const withDesk = move(s, "expand");
+  assert.equal(withDesk.cash, s.cash - 1400);
+  assert.deepEqual(move(withDesk, "expand"), withDesk);
+  assert.equal(move(withDesk, "next").users, 9);
+  assert.equal(forecast({ ...withDesk, bugs: 0 }).lost, 0);
+  assert.equal(upgrade(withDesk).support, true);
+});
